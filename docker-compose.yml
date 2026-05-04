@@ -1,0 +1,20 @@
+# 루트 배포용. web-client는 정적 빌드 + Nginx, 이후 ./server 추가 시 services에 합치면 됨.
+services:
+  web-client:
+    build:
+      context: ./web-client
+      dockerfile: Dockerfile
+    ports:
+      - "${WEB_CLIENT_HTTP_PORT:-8080}:80"
+    restart: unless-stopped
+
+  # 예시: 백엔드 추가 시
+  # server:
+  #   build:
+  #     context: ./server
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "${SERVER_HTTP_PORT:-3001}:3001"
+  #   restart: unless-stopped
+  #   depends_on:
+  #     - web-client
