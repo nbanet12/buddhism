@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lotus — diagonal drift</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#fff; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
+  #root, .stage { position:fixed; inset:0; }
+  svg { width:100%; height:100%; display:block; }
+
+  /* Motion uses CSS custom properties so a single "current" knob
+     coherently scales orbit range, sway angle, and breath. */
+  .lotus { will-change: transform; }
+
+  .lotus-a { animation: orbitA 14s ease-in-out infinite; }
+  .lotus-b { animation: orbitB 17s ease-in-out infinite; }
+  .lotus-c { animation: orbitC 19s ease-in-out infinite; }
+  .lotus-d { animation: orbitD 16s ease-in-out infinite; }
+  .lotus-e { animation: orbitE 21s ease-in-out infinite; }
+  .lotus-f { animation: orbitF 18s ease-in-out infinite; }
+
+  @keyframes orbitA {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(calc(60px * var(--cur)),  calc(-40px * var(--cur))) rotate(calc(-3deg * var(--cur))); }
+    50% { transform: translate(calc(120px * var(--cur)), calc(20px * var(--cur)))  rotate(calc(2deg * var(--cur))); }
+    75% { transform: translate(calc(40px * var(--cur)),  calc(60px * var(--cur)))  rotate(calc(-1.5deg * var(--cur))); }
+  }
+  @keyframes orbitB {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(calc(-80px * var(--cur)), calc(50px * var(--cur)))  rotate(calc(2.5deg * var(--cur))); }
+    50% { transform: translate(calc(50px * var(--cur)),  calc(90px * var(--cur)))  rotate(calc(-2deg * var(--cur))); }
+    75% { transform: translate(calc(100px * var(--cur)), calc(-30px * var(--cur))) rotate(calc(3deg * var(--cur))); }
+  }
+  @keyframes orbitC {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(calc(70px * var(--cur)),  calc(60px * var(--cur)))  rotate(calc(-2deg * var(--cur))); }
+    50% { transform: translate(calc(-90px * var(--cur)), calc(40px * var(--cur)))  rotate(calc(3deg * var(--cur))); }
+    75% { transform: translate(calc(-40px * var(--cur)),calc(-70px * var(--cur)))  rotate(calc(-1deg * var(--cur))); }
+  }
+  @keyframes orbitD {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(calc(-60px * var(--cur)),calc(-50px * var(--cur)))  rotate(calc(2deg * var(--cur))); }
+    50% { transform: translate(calc(-110px * var(--cur)),calc(30px * var(--cur)))  rotate(calc(-3deg * var(--cur))); }
+    75% { transform: translate(calc(20px * var(--cur)),  calc(70px * var(--cur)))  rotate(calc(1.5deg * var(--cur))); }
+  }
+  @keyframes orbitE {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(calc(50px * var(--cur)),  calc(80px * var(--cur)))  rotate(calc(-2.5deg * var(--cur))); }
+    50% { transform: translate(calc(-70px * var(--cur)), calc(-30px * var(--cur))) rotate(calc(2deg * var(--cur))); }
+    75% { transform: translate(calc(90px * var(--cur)),  calc(40px * var(--cur)))  rotate(calc(-1deg * var(--cur))); }
+  }
+  @keyframes orbitF {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(calc(-90px * var(--cur)),calc(60px * var(--cur)))   rotate(calc(3deg * var(--cur))); }
+    50% { transform: translate(calc(40px * var(--cur)), calc(-80px * var(--cur)))  rotate(calc(-2deg * var(--cur))); }
+    75% { transform: translate(calc(-30px * var(--cur)),calc(50px * var(--cur)))   rotate(calc(2deg * var(--cur))); }
+  }
+
+  .breathe { transform-origin:50% 50%; transform-box:fill-box; animation: breathe 8s ease-in-out infinite; }
+  .breathe-2 { animation-duration: 9.2s; animation-delay:-2s; }
+  .breathe-3 { animation-duration: 7.6s; animation-delay:-3.5s; }
+  @keyframes breathe {
+    0%,100% { transform: scale(1,1); }
+    50%     { transform: scale(calc(1 + 0.06 * var(--cur)), calc(1 - 0.05 * var(--cur))); }
+  }
+
+  .petal { transform-box:fill-box; transform-origin:50% 95%; will-change:transform; }
+  .p1 { animation: sway1 6.2s ease-in-out infinite; }
+  .p2 { animation: sway2 7.1s ease-in-out infinite -0.8s; }
+  .p3 { animation: sway3 5.8s ease-in-out infinite -1.4s; }
+  .p4 { animation: sway4 8.0s ease-in-out infinite -2.1s; }
+  .p5 { animation: sway5 6.7s ease-in-out infinite -0.5s; }
+  @keyframes sway1 { 0%,100%{transform:rotate(calc(-3deg * var(--cur))) translateY(0);} 50%{transform:rotate(calc(3.5deg * var(--cur))) translateY(calc(-4px * var(--cur)));} }
+  @keyframes sway2 { 0%,100%{transform:rotate(calc(2deg * var(--cur)))  translateY(calc(-1px * var(--cur)));} 50%{transform:rotate(calc(-3deg * var(--cur))) translateY(calc(3px * var(--cur)));} }
+  @keyframes sway3 { 0%,100%{transform:rotate(calc(-1.5deg * var(--cur))) translateY(calc(2px * var(--cur)));} 50%{transform:rotate(calc(2.8deg * var(--cur))) translateY(calc(-3px * var(--cur)));} }
+  @keyframes sway4 { 0%,100%{transform:rotate(calc(2.5deg * var(--cur))) translateY(0);} 50%{transform:rotate(calc(-2deg * var(--cur))) translateY(calc(-3px * var(--cur)));} }
+  @keyframes sway5 { 0%,100%{transform:rotate(calc(-2deg * var(--cur))) translateY(calc(-1px * var(--cur)));} 50%{transform:rotate(calc(2.2deg * var(--cur))) translateY(calc(3px * var(--cur)));} }
+
+  .glow { transform-origin:center; transform-box:fill-box; animation: glow 5s ease-in-out infinite; }
+  @keyframes glow {
+    0%,100% { opacity: calc(0.45 + 0.1 * var(--bloomGlow)); transform: scale(1); }
+    50%     { opacity: calc(0.7 + 0.2 * var(--bloomGlow)); transform: scale(1.1); }
+  }
+
+  .particle { transform-box:fill-box; transform-origin:center; animation: floatP 9s ease-in-out infinite; }
+  .particle:nth-child(2n) { animation-duration:12s; animation-delay:-2s; }
+  .particle:nth-child(3n) { animation-duration:10s; animation-delay:-4s; }
+  .particle:nth-child(5n) { animation-duration:14s; animation-delay:-1s; }
+  .particle:nth-child(7n) { animation-duration:11s; animation-delay:-5s; }
+  @keyframes floatP {
+    0%   { transform: translate(0,0); opacity:0; }
+    15%  { opacity:1; }
+    50%  { transform: translate(calc(10px * var(--cur)), calc(-18px * var(--cur))); opacity:.85; }
+    85%  { opacity:.5; }
+    100% { transform: translate(calc(-6px * var(--cur)), calc(-36px * var(--cur))); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "current": 1.0,
+  "bloom": "blush",
+  "density": 4
+}/*EDITMODE-END*/;
+
+// ── Bloom palettes: each one shifts hue, aura, and core glow as a set
+const BLOOMS = {
+  blush: {
+    label: "Blush",
+    petalA: ["#fff2f6","#f5c6dc","#d89bc3","#b87aae"],
+    petalB: ["#fff5f9","#eebbd4","#c188b8"],
+    aura:   "#e9b6d1",
+    core:   ["#fff7e8","#ffd9b5"],
+    stem:   "#5a4a6e",
+    glowK:  1.0,
+    bg:     "#ffffff",
+  },
+  peach: {
+    label: "Peach",
+    petalA: ["#fff5ec","#ffd4b8","#f5a884","#d77a5e"],
+    petalB: ["#fff7ee","#ffc9a9","#e89878"],
+    aura:   "#f3b894",
+    core:   ["#fffbf0","#ffe6c2"],
+    stem:   "#7a5a48",
+    glowK:  1.15,
+    bg:     "#fffaf3",
+  },
+  twilight: {
+    label: "Twilight",
+    petalA: ["#f5e8ff","#c9a8e8","#8e6cb0","#5e457e"],
+    petalB: ["#ede0ff","#b896d4","#6f5290"],
+    aura:   "#8e6cb0",
+    core:   ["#fff2e0","#e8c8ff"],
+    stem:   "#3d2e54",
+    glowK:  1.3,
+    bg:     "#f5f1fa",
+  },
+  jade: {
+    label: "Jade",
+    petalA: ["#f0fbf4","#bce5cf","#7fbf9c","#4a8e6c"],
+    petalB: ["#f3fbf6","#a8d8be","#6aa888"],
+    aura:   "#9ed4b8",
+    core:   ["#fffbe8","#c8e8d0"],
+    stem:   "#3a5e4a",
+    glowK:  0.95,
+    bg:     "#fbfdf9",
+  },
+};
+
+// ── Lotus head + stem as a reusable React component
+// Renders into the host's <defs> so we can <use> it for each instance.
+// Two stem variants (a/b) for visual variety across instances.
+function LotusSym({ id, palette, stemVariant = "a" }) {
+  const [c0, c1, c2, c3] = palette.petalA;
+  const [b0, b1, b2] = palette.petalB;
+  const gradId = `${id}-petal`;
+  const gradId2 = `${id}-petal2`;
+  const coreId = `${id}-core`;
+  const auraId = `${id}-aura`;
+  const stemId = `${id}-stem`;
+
+  const stemA = (
+    <g>
+      <path fill="none" stroke={`url(#${stemId})`} strokeWidth="3" strokeLinecap="round" opacity="0.85"
+            d="M 700 290 C 695 360, 680 430, 640 500 C 605 555, 595 595, 615 640 C 625 660, 640 670, 660 670">
+        <animate attributeName="d" dur="9s" repeatCount="indefinite"
+                 values="M 700 290 C 695 360, 680 430, 640 500 C 605 555, 595 595, 615 640 C 625 660, 640 670, 660 670;
+                         M 700 290 C 705 365, 685 430, 650 505 C 612 562, 600 600, 622 645 C 632 663, 648 672, 668 670;
+                         M 700 290 C 690 358, 678 432, 638 498 C 600 552, 590 592, 610 638 C 620 658, 638 668, 658 670;
+                         M 700 290 C 695 360, 680 430, 640 500 C 605 555, 595 595, 615 640 C 625 660, 640 670, 660 670" />
+      </path>
+      <path fill="none" stroke={palette.stem} strokeWidth="1.4" strokeLinecap="round" opacity="0.55"
+            d="M 705 295 C 702 365, 690 435, 655 510 C 625 565, 618 610, 638 645">
+        <animate attributeName="d" dur="10s" repeatCount="indefinite"
+                 values="M 705 295 C 702 365, 690 435, 655 510 C 625 565, 618 610, 638 645;
+                         M 705 295 C 698 368, 692 438, 660 515 C 628 568, 622 612, 642 648;
+                         M 705 295 C 706 362, 688 432, 652 508 C 622 562, 615 608, 635 642;
+                         M 705 295 C 702 365, 690 435, 655 510 C 625 565, 618 610, 638 645" />
+      </path>
+    </g>
+  );
+  const stemB = (
+    <g>
+      <path fill="none" stroke={`url(#${stemId})`} strokeWidth="3" strokeLinecap="round" opacity="0.85"
+            d="M 700 290 C 705 365, 690 435, 660 510 C 630 565, 625 605, 645 645">
+        <animate attributeName="d" dur="11s" repeatCount="indefinite"
+                 values="M 700 290 C 705 365, 690 435, 660 510 C 630 565, 625 605, 645 645;
+                         M 700 290 C 712 370, 698 440, 668 515 C 638 570, 632 610, 652 650;
+                         M 700 290 C 700 362, 686 432, 656 506 C 628 562, 622 600, 640 640;
+                         M 700 290 C 705 365, 690 435, 660 510 C 630 565, 625 605, 645 645" />
+      </path>
+    </g>
+  );
+
+  return (
+    <symbol id={id} viewBox="0 0 1200 800" overflow="visible">
+      <defs>
+        <radialGradient id={gradId} cx="50%" cy="62%" r="62%">
+          <stop offset="0%"   stopColor={c0} stopOpacity="0.95" />
+          <stop offset="35%"  stopColor={c1} stopOpacity="0.95" />
+          <stop offset="70%"  stopColor={c2} stopOpacity="0.92" />
+          <stop offset="100%" stopColor={c3} stopOpacity="0.85" />
+        </radialGradient>
+        <radialGradient id={gradId2} cx="50%" cy="60%" r="65%">
+          <stop offset="0%"   stopColor={b0} stopOpacity="0.9" />
+          <stop offset="40%"  stopColor={b1} stopOpacity="0.92" />
+          <stop offset="100%" stopColor={b2} stopOpacity="0.78" />
+        </radialGradient>
+        <radialGradient id={coreId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stopColor={palette.core[0]} stopOpacity="0.95" />
+          <stop offset="40%"  stopColor={palette.core[1]} stopOpacity="0.55" />
+          <stop offset="100%" stopColor={palette.core[1]} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={auraId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stopColor={palette.aura} stopOpacity="0.55" />
+          <stop offset="60%"  stopColor={palette.aura} stopOpacity="0.18" />
+          <stop offset="100%" stopColor={palette.aura} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={stemId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stopColor={palette.stem} stopOpacity="0.05" />
+          <stop offset="20%"  stopColor={palette.stem} stopOpacity="0.55" />
+          <stop offset="60%"  stopColor={palette.stem} stopOpacity="0.45" />
+          <stop offset="100%" stopColor={palette.stem} stopOpacity="0.05" />
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="700" cy="220" rx="240" ry="170" fill={`url(#${auraId})`} filter="url(#auraBlur)" />
+
+      <g filter="url(#liquidStem)">
+        <g filter="url(#inkBlur)">{stemVariant === "a" ? stemA : stemB}</g>
+      </g>
+
+      <g filter="url(#liquid)">
+        <g filter="url(#softBlur)">
+          <path className="petal p1" d="M 560 245 C 545 200, 555 155, 590 130 C 615 145, 625 185, 615 230 C 605 255, 585 260, 560 245 Z" fill={`url(#${gradId2})`} opacity="0.85" />
+          <path className="petal p5" d="M 820 240 C 840 195, 830 150, 800 125 C 770 142, 760 185, 770 230 C 780 258, 805 258, 820 240 Z" fill={`url(#${gradId2})`} opacity="0.85" />
+          <path className="petal p2" d="M 605 270 C 590 220, 605 170, 645 140 C 680 160, 695 215, 685 260 C 670 285, 630 290, 605 270 Z" fill={`url(#${gradId})`} opacity="0.95" />
+          <path className="petal p3" d="M 685 265 C 670 210, 685 150, 715 115 C 745 145, 760 205, 750 260 C 735 285, 705 285, 685 265 Z" fill={`url(#${gradId})`} opacity="0.97" />
+          <path className="petal p4" d="M 760 268 C 745 220, 760 165, 795 140 C 830 165, 840 220, 830 265 C 815 290, 780 290, 760 268 Z" fill={`url(#${gradId})`} opacity="0.95" />
+          <ellipse cx="700" cy="265" rx="155" ry="38" fill={`url(#${gradId})`} opacity="0.85" />
+        </g>
+        <ellipse className="glow" cx="700" cy="225" rx="70" ry="40" fill={`url(#${coreId})`} filter="url(#softBlur)" />
+      </g>
+    </symbol>
+  );
+}
+
+// Diagonal arrangement: each density level is a hand-tuned composition that
+// stays balanced. Densities re-use a curated set of points along the diagonal.
+const ARRANGEMENTS = {
+  2: [
+    { x: 360,  y: 230, s: 0.65, orbit: "a", stem: "a", sym: 1 },
+    { x: 1180, y: 720, s: 0.85, orbit: "c", stem: "a", sym: 1 },
+  ],
+  3: [
+    { x: 280,  y: 180, s: 0.55, orbit: "a", stem: "a", sym: 1 },
+    { x: 800,  y: 480, s: 0.78, orbit: "b", stem: "b", sym: 2 },
+    { x: 1300, y: 800, s: 0.62, orbit: "c", stem: "a", sym: 1 },
+  ],
+  4: [
+    { x: 220,  y: 130, s: 0.55, orbit: "a", stem: "a", sym: 1 },
+    { x: 580,  y: 360, s: 0.7,  orbit: "b", stem: "b", sym: 2 },
+    { x: 1000, y: 600, s: 0.85, orbit: "c", stem: "a", sym: 1 },
+    { x: 1380, y: 850, s: 0.6,  orbit: "d", stem: "b", sym: 2 },
+  ],
+  5: [
+    { x: 180,  y: 110, s: 0.5,  orbit: "a", stem: "a", sym: 1 },
+    { x: 480,  y: 290, s: 0.6,  orbit: "b", stem: "b", sym: 2 },
+    { x: 800,  y: 470, s: 0.75, orbit: "e", stem: "a", sym: 1 },
+    { x: 1120, y: 660, s: 0.68, orbit: "c", stem: "b", sym: 2 },
+    { x: 1420, y: 870, s: 0.55, orbit: "d", stem: "a", sym: 1 },
+  ],
+  6: [
+    { x: 160,  y: 90,  s: 0.45, orbit: "a", stem: "a", sym: 1 },
+    { x: 420,  y: 250, s: 0.55, orbit: "f", stem: "b", sym: 2 },
+    { x: 700,  y: 410, s: 0.65, orbit: "b", stem: "a", sym: 1 },
+    { x: 980,  y: 570, s: 0.72, orbit: "e", stem: "b", sym: 2 },
+    { x: 1240, y: 720, s: 0.6,  orbit: "c", stem: "a", sym: 1 },
+    { x: 1450, y: 880, s: 0.5,  orbit: "d", stem: "b", sym: 2 },
+  ],
+};
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const palette = BLOOMS[t.bloom] || BLOOMS.blush;
+  const arrangement = ARRANGEMENTS[t.density] || ARRANGEMENTS[4];
+
+  // Couple: high current also increases liquid-displacement scale
+  // so edges shimmer harder, not just translate further.
+  const dispScale = 8 + 14 * t.current;
+  const dispScale2 = 10 + 14 * t.current;
+  const stemDisp = 6 + 8 * t.current;
+
+  const cssVars = {
+    "--cur": t.current,
+    "--bloomGlow": palette.glowK,
+    background: palette.bg,
+  };
+
+  return (
+    <div className="stage" style={cssVars}>
+      <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+          <filter id="auraBlur" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="22" />
+          </filter>
+          <filter id="inkBlur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+
+          <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="3">
+              <animate attributeName="baseFrequency" dur="14s"
+                values="0.010 0.016; 0.018 0.022; 0.012 0.014; 0.010 0.016"
+                repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale={dispScale} />
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+
+          <filter id="liquid2" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.014 0.020" numOctaves="2" seed="11">
+              <animate attributeName="baseFrequency" dur="16s"
+                values="0.012 0.018; 0.020 0.024; 0.014 0.016; 0.012 0.018"
+                repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale={dispScale2} />
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+
+          <filter id="liquidStem" x="-30%" y="-30%" width="160%" height="160%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.008" numOctaves="2" seed="7">
+              <animate attributeName="baseFrequency" dur="11s"
+                values="0.018 0.006; 0.028 0.012; 0.020 0.008; 0.018 0.006"
+                repeatCount="indefinite" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale={stemDisp} />
+            <feGaussianBlur stdDeviation="1.4" />
+          </filter>
+
+          <LotusSym id="lotus" palette={palette} stemVariant="a" />
+          <LotusSym id="lotusB" palette={palette} stemVariant="b" />
+        </defs>
+
+        {arrangement.map((L, i) => {
+          const symId = L.sym === 2 ? "lotusB" : "lotus";
+          // breathe variation per index keeps the cluster from pulsing in lockstep
+          const breatheClass = `breathe ${i % 3 === 1 ? "breathe-2" : i % 3 === 2 ? "breathe-3" : ""}`;
+          // Outer <g> holds static placement; inner <g> takes the CSS animation
+          // (CSS transform on the same node would clobber the SVG transform attr).
+          return (
+            <g key={i} transform={`translate(${L.x}, ${L.y}) scale(${L.s})`}>
+              <g className={`lotus lotus-${L.orbit}`}>
+                <g className={breatheClass} style={{ transformOrigin: "700px 215px" }}>
+                  <use href={`#${symId}`} x="-700" y="-215" />
+                </g>
+              </g>
+            </g>
+          );
+        })}
+
+        {/* Ambient particles */}
+        <g>
+          {[
+            [200,80,2.4],[320,160,1.6],[450,240,2.0],[600,380,1.4],
+            [780,500,2.2],[900,620,1.8],[1080,720,2.4],[1240,800,1.5],
+            [1400,880,1.3],[380,60,1.6],[700,280,1.4],[860,440,1.8],
+            [1020,540,1.5],[1180,660,1.6],[540,100,1.2],[280,300,1.3],
+            [650,460,1.1],[980,380,1.4],[1300,600,1.3],
+          ].map(([x,y,r], i) => (
+            <circle key={i} className="particle" cx={x} cy={y} r={r}
+              fill={i % 2 ? palette.aura : palette.petalA[2]}
+              opacity={0.4 + (i % 3) * 0.08} />
+          ))}
+        </g>
+      </svg>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Motion" />
+        <TweakSlider label="Current" value={t.current}
+                     min={0} max={2} step={0.05}
+                     onChange={(v) => setTweak('current', v)} />
+
+        <TweakSection label="Atmosphere" />
+        <TweakRadio label="Bloom" value={t.bloom}
+                    options={[
+                      {value:"blush", label:"Blush"},
+                      {value:"peach", label:"Peach"},
+                      {value:"twilight", label:"Dusk"},
+                      {value:"jade", label:"Jade"},
+                    ]}
+                    onChange={(v) => setTweak('bloom', v)} />
+
+        <TweakSection label="Composition" />
+        <TweakSlider label="Density" value={t.density}
+                     min={2} max={6} step={1} unit=" lotuses"
+                     onChange={(v) => setTweak('density', v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+
+</body>
+</html>
