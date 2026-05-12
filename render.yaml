@@ -1,0 +1,45 @@
+# Render Blueprint — docker-compose.yml 은 Dockerfile 이 아닙니다.
+# 수동으로 Web Service 만들 때도 Dockerfile 경로는 예: server/Dockerfile
+#
+# 배포 후: buddhism-web 의 URL을 CORS_ALLOWED_ORIGIN_PATTERNS 에 넣고,
+# VITE_API_URL 을 buddhism-server 의 공개 URL(예: https://buddhism-server.onrender.com)로 맞추세요.
+
+services:
+  - type: web
+    name: buddhism-server
+    runtime: docker
+    region: singapore
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /api/public/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CORS_ALLOWED_ORIGIN_PATTERNS
+        sync: false
+
+  - type: web
+    name: buddhism-web
+    runtime: static
+    rootDir: web-client
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false

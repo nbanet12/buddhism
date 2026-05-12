@@ -1,5 +1,6 @@
 server:
-  port: ${SERVER_PORT:3001}
+  # Render 등은 PORT를 주입한다. 로컬·Docker Compose는 SERVER_PORT(기본 3001).
+  port: ${PORT:${SERVER_PORT:3001}}
   error:
     include-message: always
 
