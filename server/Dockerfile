@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 
-FROM gradle:8.10-jdk21 AS builder
+# build.gradle.kts 의 java toolchain(17)과 맞춤. jdk21 이미지에서는 17 툴체인이 없어 compileJava 단계에서 실패함.
+FROM gradle:8.10-jdk17 AS builder
 WORKDIR /app
 
 COPY build.gradle.kts settings.gradle.kts ./
