@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Progress, ScrollSection } from '../components/Primitives';
+import { ScrollSection } from '../components/Primitives';
 import { SiteFooter } from '../components/SiteFooter';
 import { ConceptHeader } from '../components/ConceptHeader';
 import { ADMINISTRATION_PAGE_SIZE, ADMINISTRATION_POSTS } from '../data/administration-posts';
@@ -13,7 +13,6 @@ import trainingActivityImg3 from '../assets/image/image3.jpg';
 import trainingActivityImg4 from '../assets/image/image4.jpg';
 
 interface ConceptPageProps {
-  active: number;
   page: ConceptPageId;
   /** `#concept/administration/post/N` 일 때만 번호, 아니면 null */
   administrationPostNo: number | null;
@@ -25,7 +24,6 @@ interface ConceptPageProps {
 }
 
 export function ConceptPage({
-  active,
   page,
   administrationPostNo,
   newsPostNo,
@@ -33,6 +31,7 @@ export function ConceptPage({
   hintVisible,
   onNavigate,
 }: ConceptPageProps) {
+  const isMobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 820px)')?.matches;
   return (
     <>
       {tweaks.showTopbar && <ConceptHeader currentPage={page} onNavigate={onNavigate} />}
@@ -45,7 +44,13 @@ export function ConceptPage({
               const needsLongTrack =
                 section.id === 'stackShow' || section.id === 'heritage' || section.id === 'pilgrimage';
               const longTrackMult =
-                section.id === 'stackShow' ? 3.45 : section.id === 'heritage' || section.id === 'pilgrimage' ? 2.9 : 1.8;
+                section.id === 'stackShow'
+                  ? 3.45
+                  : section.id === 'heritage' || section.id === 'pilgrimage'
+                    ? isMobile
+                      ? 3.6
+                      : 2.9
+                    : 1.8;
               const trackHeight = needsLongTrack
                 ? Math.max(280, tweaks.trackHeight * longTrackMult)
                 : tweaks.trackHeight;
@@ -63,7 +68,6 @@ export function ConceptPage({
                   trackHeight={`${trackHeight}vh`}
                   scaleMin={tweaks.scaleMin}
                   blurMax={tweaks.blurMax}
-                  hideSceneMeta={section.id === 'stackShow'}
                   {...(lateFadeSection
                     ? { sceneRecedeStart: 0.78 as const, sceneFadeStart: 0.9 as const }
                     : {})}
@@ -88,8 +92,6 @@ export function ConceptPage({
             })}
             <div style={{ height: '20vh' }} />
           </main>
-
-          {tweaks.showProgress && <Progress sections={SECTIONS} active={active} />}
 
           {tweaks.showHint && hintVisible && (
             <div className="cursor-hint">
@@ -1126,7 +1128,7 @@ function TrainingPage({ meta }: { meta: ConceptPageContent }) {
           <span className="mono">{meta.kicker}</span>
           <h1>교육 목표와 설립 취지</h1>
           <p>
-            한국불교종단연합회 불교교육 강좌는 불교의 사상과 교리, 수행과 전통문화를 함께 배우며
+            대한불교종단총연합회 불교교육 강좌는 불교의 사상과 교리, 수행과 전통문화를 함께 배우며
             지혜와 자비를 사회 속에서 실천하는 선지식 양성을 목표로 합니다.
           </p>
         </div>

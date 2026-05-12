@@ -71,7 +71,6 @@ export function LayoutPage({
               trackHeight={`${trackHeight}vh`}
               scaleMin={tweaks.scaleMin}
               blurMax={tweaks.blurMax}
-              hideSceneMeta={section.id === 'layout-stack-y'}
               {...(section.id === 'layout-stack-y'
                 ? { sceneRecedeStart: 0.78 as const, sceneFadeStart: 0.9 as const }
                 : {})}

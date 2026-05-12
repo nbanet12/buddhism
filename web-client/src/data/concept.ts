@@ -1,6 +1,6 @@
 export type ConceptPageId = 'intro' | 'institutions' | 'members' | 'training' | 'administration' | 'news' | 'civil';
 export type ConceptSubPageId = Exclude<ConceptPageId, 'intro'>;
-export type ConceptNavId = ConceptPageId | 'support' | 'login' | 'signup';
+export type ConceptNavId = ConceptPageId | 'support' | 'login' | 'signup' | 'admin';
 
 export const CONCEPT_NAV: Array<{ id: ConceptNavId; label: string; group: 'landing' | 'admin' | 'civil' }> = [
   { id: 'intro', label: '연합회 소개', group: 'landing' },

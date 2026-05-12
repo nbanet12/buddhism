@@ -13,9 +13,9 @@ import {
 import { LotusBackground } from './components/LotusBackground';
 import { TiltSettingsProvider } from './components/Primitives';
 import { getAdministrationPostNo, getConceptPage, getNewsPostNo, type ConceptNavId } from './data/concept';
-import { SECTIONS } from './data/scenes';
 import { useActiveSection } from './hooks/useActiveSection';
 import { computeTrackProgress } from './hooks/useScrollProgress';
+import { AdminShell } from './admin/AdminShell';
 import { LoginPage, SignupPage } from './pages/AuthPages';
 import { ConceptPage } from './pages/ConceptPage';
 import { LayoutPage, LAYOUT_SECTIONS } from './pages/LayoutPage';
@@ -23,8 +23,8 @@ import { SupportPage } from './pages/SupportPage';
 import type { TweakConfig } from './types/site';
 
 const TWEAK_DEFAULTS: TweakConfig = /*EDITMODE-BEGIN*/{
-  "theme": "dark",
-  "background": "#0a0a0a",
+  "theme": "light",
+  "background": "#f6efe6",
   "accent": "#d99a55",
   "accentText": "black",
   "trackHeight": 260,
@@ -172,7 +172,7 @@ function DevScrollHud() {
         position: 'fixed',
         left: 8,
         bottom: 56,
-        zIndex: 2147483000,
+        zIndex: 20,
         padding: '8px 10px',
         background: 'rgba(0,0,0,0.88)',
         color: '#9f9',
@@ -217,9 +217,10 @@ function DevScrollHud() {
 export default function App() {
   const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const [hintVisible, setHintVisible] = useState(true);
-  const [route, setRoute] = useState(() => window.location.hash.replace('#', ''));
+  const [route, setRoute] = useState(() => window.location.hash.replace('#', '') || 'concept');
   const [visibleRoute, setVisibleRoute] = useState(route);
   const [isLeaving, setIsLeaving] = useState(false);
+  const isAdminSection = visibleRoute === 'admin' || visibleRoute.startsWith('admin/');
   const currentRoute =
     visibleRoute === 'support'
       ? 'support'
@@ -227,13 +228,15 @@ export default function App() {
         ? 'login'
         : visibleRoute === 'signup'
           ? 'signup'
-          : visibleRoute.startsWith('concept')
-            ? 'concept'
-            : '';
+          : isAdminSection
+            ? 'admin'
+            : visibleRoute.startsWith('concept')
+              ? 'concept'
+              : '';
   const conceptPage = getConceptPage(visibleRoute);
   const administrationPostNo = getAdministrationPostNo(visibleRoute);
   const newsPostNo = getNewsPostNo(visibleRoute);
-  const active = useActiveSection(currentRoute === '' ? LAYOUT_SECTIONS.length : SECTIONS.length);
+  const active = useActiveSection(currentRoute === '' ? LAYOUT_SECTIONS.length : 0);
 
   useEffect(() => {
     const onScroll = () => {
@@ -251,12 +254,34 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // 기본 진입은 컨셉으로. (레이아웃은 토글로 접근)
+  useEffect(() => {
+    if (!window.location.hash) window.location.hash = 'concept';
+  }, []);
+
+  // 모바일에서는 기본적으로 연꽃 배경을 꺼서 스크롤 성능을 확보한다. (사용자가 토글로 다시 켤 수 있음)
+  useEffect(() => {
+    const mql = window.matchMedia?.('(max-width: 820px)');
+    if (!mql) return;
+    if (mql.matches && tweaks.showLotusBg) setTweak('showLotusBg', false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [visibleRoute]);
 
   useEffect(() => {
     if (route === visibleRoute) return;
+
+    const goingAdmin = route === 'admin' || route.startsWith('admin/');
+    const leavingAdmin = visibleRoute === 'admin' || visibleRoute.startsWith('admin/');
+    // 관리자 콘솔 ↔ 사이트 전환 시 260ms 지연되면 그동안 컨셉(헤더 포함)이 남아 보이므로 즉시 반영
+    if (goingAdmin || leavingAdmin) {
+      setVisibleRoute(route);
+      setIsLeaving(false);
+      return;
+    }
 
     setIsLeaving(true);
     const timeout = window.setTimeout(() => {
@@ -336,16 +361,20 @@ export default function App() {
       navigate('signup');
       return;
     }
+    if (page === 'admin') {
+      navigate('admin');
+      return;
+    }
 
     navigate(page === 'intro' ? 'concept' : `concept/${page}`);
   };
 
   return (
     <TiltSettingsProvider intensity={tweaks.tiltIntensity}>
-      {tweaks.showLotusBg ? <LotusBackground theme={tweaks.theme} /> : null}
+      {currentRoute !== 'admin' && tweaks.showLotusBg ? <LotusBackground theme={tweaks.theme} /> : null}
       <div
         className={`page-transition ${isLeaving ? 'leaving' : 'entering'}`}
-        key={visibleRoute || 'layout'}
+        key={currentRoute === 'admin' ? `admin:${visibleRoute}` : visibleRoute || 'layout'}
         style={{ position: 'relative', zIndex: 1 }}
       >
         {currentRoute === 'support' ? (
@@ -357,7 +386,7 @@ export default function App() {
         ) : currentRoute === 'login' ? (
           <>
             {tweaks.showTopbar && <ConceptHeader currentPage="login" onNavigate={navigateConcept} />}
-            <LoginPage onNavigate={navigateConcept} />
+            <LoginPage onNavigate={navigateConcept} onLoggedIn={() => navigateConcept('intro')} />
             <SiteFooter />
           </>
         ) : currentRoute === 'signup' ? (
@@ -366,9 +395,10 @@ export default function App() {
             <SignupPage onNavigate={navigateConcept} />
             <SiteFooter />
           </>
+        ) : currentRoute === 'admin' ? (
+          <AdminShell route={visibleRoute} onNavigate={navigateConcept} />
         ) : currentRoute === 'concept' ? (
           <ConceptPage
-            active={active}
             page={conceptPage}
             administrationPostNo={administrationPostNo}
             newsPostNo={newsPostNo}
@@ -381,6 +411,7 @@ export default function App() {
         )}
       </div>
 
+      {currentRoute !== 'admin' ? (
       <TweaksPanel title="화면 설정">
         <TweakSection title="페이지">
           <div className="twk-mode" role="radiogroup" aria-label="페이지 선택">
@@ -389,9 +420,21 @@ export default function App() {
             </button>
             <button
               type="button"
-              data-active={currentRoute === 'concept' || currentRoute === 'support' || currentRoute === 'login' || currentRoute === 'signup' ? '1' : '0'}
+              data-active={
+                currentRoute === 'concept' ||
+                currentRoute === 'support' ||
+                currentRoute === 'login' ||
+                currentRoute === 'signup'
+                  ? '1'
+                  : '0'
+              }
               role="radio"
-              aria-checked={currentRoute === 'concept' || currentRoute === 'support' || currentRoute === 'login' || currentRoute === 'signup'}
+              aria-checked={
+                currentRoute === 'concept' ||
+                currentRoute === 'support' ||
+                currentRoute === 'login' ||
+                currentRoute === 'signup'
+              }
               onClick={() => navigate('concept')}
             >
               컨셉
@@ -431,8 +474,9 @@ export default function App() {
           </TweakSection>
         ) : null}
       </TweaksPanel>
+      ) : null}
 
-      {import.meta.env.DEV && tweaks.showScrollHud ? <DevScrollHud /> : null}
+      {import.meta.env.DEV && currentRoute !== 'admin' && tweaks.showScrollHud ? <DevScrollHud /> : null}
     </TiltSettingsProvider>
   );
 }

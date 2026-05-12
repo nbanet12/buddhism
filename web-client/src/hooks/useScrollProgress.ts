@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { isScrollDebugEnabled, logScrollDebug } from '../lib/scrollDebug';
 
 /** HUD·훅 공통: 트랙 DOM 한 개에 대한 0~1 스크롤 진행률 */
@@ -16,6 +16,7 @@ export function computeTrackProgress(el: HTMLElement): number {
  */
 export function useScrollProgressForElement(element: HTMLElement | null): number {
   const [progress, setProgress] = useState(0);
+  const lastProgressRef = useRef<number>(0);
 
   useLayoutEffect(() => {
     if (!element) return;
@@ -27,7 +28,15 @@ export function useScrollProgressForElement(element: HTMLElement | null): number
     const update = () => {
       if (cancelled) return;
       const next = computeTrackProgress(element);
-      setProgress(next);
+
+      // 모바일에서 스크롤 중 매 프레임 state 업데이트는 리렌더 폭증으로 이어질 수 있어,
+      // 미세한 변화는 생략한다. (씬 연출에는 체감 차이가 거의 없음)
+      const prev = lastProgressRef.current;
+      if (Math.abs(next - prev) >= 0.0025 || next === 0 || next === 1) {
+        lastProgressRef.current = next;
+        setProgress(next);
+      }
+
       logScrollDebug(`section-${sectionIndex}`, {
         scrollY: Math.round(window.scrollY),
         rectTop: Math.round(element.getBoundingClientRect().top),

@@ -1,0 +1,46 @@
+server:
+  port: ${SERVER_PORT:3001}
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: interactive-server
+
+  flyway:
+    # Hibernate가 테이블을 만든 뒤 수동 Flyway 빈으로 마이그레이션합니다.
+    enabled: false
+
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:interactive;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+app:
+  # 브라우저 CORS 허용 출처(쉼표 구분). 배포 시 프론트 도메인 패턴을 넣는다. 예: https://*.example.com,https://app.example.com
+  cors:
+    allowed-origin-patterns: "${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}"
+
+  supabase:
+    url: ${SUPABASE_URL:}
+    anonKey: ${SUPABASE_ANON_KEY:}
+    serviceRoleKey: ${SUPABASE_SERVICE_ROLE_KEY:}
+    # 비우면 {프로젝트 루트}/auth/v1/.well-known/jwks.json (Supabase 공식 JWKS). 예전 /auth/v1/keys 는 ES256 토큰과 맞지 않을 수 있음.
+    jwksUrl: ${SUPABASE_JWKS_URL:}
+    # HS256(레거시 JWT Secret) 토큰 검증용. 토큰 alg 가 ES256 등이면 JWKS만 사용된다.
+    jwtSecret: ${SUPABASE_JWT_SECRET:}
+  admin:
+    emails: ${ADMIN_EMAILS:}
+    # 기본 관리자 시드(어드민 프로필이 없을 때만). 로그인 이메일 형식이어야 합니다.
+    seed-email: ${SEED_ADMIN_EMAIL:admin@interactive.local}
+    # Supabase는 보통 최소 6자 — 4자만 쓰려면 대시보드에서 정책 변경 후 SEED_ADMIN_PASSWORD=0000
+    seed-password: ${SEED_ADMIN_PASSWORD:000000}
+

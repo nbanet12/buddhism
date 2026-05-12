@@ -4,17 +4,28 @@ services:
     build:
       context: ./web-client
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
     ports:
       - "${WEB_CLIENT_HTTP_PORT:-8080}:80"
     restart: unless-stopped
 
-  # 예시: 백엔드 추가 시
-  # server:
-  #   build:
-  #     context: ./server
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - "${SERVER_HTTP_PORT:-3001}:3001"
-  #   restart: unless-stopped
-  #   depends_on:
-  #     - web-client
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_PORT=3001
+      - DB_URL=${DB_URL}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - SUPABASE_JWKS_URL=${SUPABASE_JWKS_URL}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET}
+      - ADMIN_EMAILS=${ADMIN_EMAILS}
+      - CORS_ALLOWED_ORIGIN_PATTERNS=${CORS_ALLOWED_ORIGIN_PATTERNS}
+    ports:
+      - "${SERVER_HTTP_PORT:-3001}:3001"
+    restart: unless-stopped

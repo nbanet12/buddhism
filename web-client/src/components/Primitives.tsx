@@ -27,8 +27,6 @@ interface ScrollSectionProps extends PropsWithChildren {
   trackHeight?: string;
   scaleMin?: number;
   blurMax?: number;
-  /** true이면 상단 넘버·섹션 라벨·n/total 표시를 숨김 */
-  hideSceneMeta?: boolean;
   /** 스크롤 progress(0~1)에서 이 값 이후부터 축소·이동 시작. 기본 0.38 */
   sceneRecedeStart?: number;
   /** 이 값 이후부터 전체 씬 블러·페이드. 긴 트랙 섹션은 늦춰 마지막까지 선명하게 */
@@ -44,7 +42,6 @@ export function ScrollSection({
   trackHeight = '180vh',
   scaleMin = 0.86,
   blurMax = 8,
-  hideSceneMeta = false,
   sceneRecedeStart = 0.38,
   sceneFadeStart = 0.45,
 }: ScrollSectionProps) {
@@ -95,7 +92,8 @@ export function ScrollSection({
         style={{
           position: 'sticky',
           top: 0,
-          height: '100vh',
+          // 모바일 Safari 주소창/툴바 변화로 100vh가 잘리는 문제를 줄이기 위해 dvh 사용
+          height: '100dvh',
           width: '100vw',
           maxWidth: 'none',
           overflow: 'hidden',
@@ -105,17 +103,6 @@ export function ScrollSection({
       >
         <div className="scene-surface">
           <div className="scene-inner">
-            {!hideSceneMeta && (
-              <div className="scene-meta">
-                <div className="left">
-                  <span className="num">{num}</span>
-                  <span className="mono">{label}</span>
-                </div>
-                <span className="mono">
-                  {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                </span>
-              </div>
-            )}
             {children}
           </div>
         </div>
@@ -233,7 +220,7 @@ interface TopBarProps {
 export function TopBar({ active, total, sectionLabel }: TopBarProps) {
   return (
     <div className="topbar">
-      <span className="brand">사단법인 한국불교종단연합회</span>
+      <span className="brand">대한불교종단총연합회</span>
       <div className="right">
         <span>{sectionLabel}</span>
         <span>

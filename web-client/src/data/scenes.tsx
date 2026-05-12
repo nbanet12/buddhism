@@ -51,13 +51,13 @@ function CoverScene() {
           <Placeholder label="한국불교 종단 대표자 회의" style={{ height: '100%' }} />
         </TiltCard>
         <p className="hero-side">
-          사단법인 한국불교종단연합회는 한국불교 각 종단의 상호 존중과 협력을 바탕으로
+          대한불교종단총연합회는 한국불교 각 종단의 상호 존중과 협력을 바탕으로
           전통문화 계승, 불교 가치 확산, 사회적 소통을 함께 만들어가는 연합 플랫폼입니다.
         </p>
       </div>
       <div className="hero-foot">
-        <span className="mono">사단법인 한국불교종단연합회</span>
-        <span className="mono">Korean Buddhist Orders Association</span>
+        <span className="mono">대한불교종단총연합회</span>
+        <span className="mono">Korean Buddhist Orders General Association</span>
       </div>
     </div>
   );
@@ -79,7 +79,7 @@ function HistoryScene() {
           입니다.
         </div>
         <p className="body">
-          한국불교종단연합회는 각 종단의 고유한 역사와 수행 전통을 존중하면서,
+          대한불교종단총연합회는 각 종단의 고유한 역사와 수행 전통을 존중하면서,
           공동 의제와 문화 사업, 대사회 활동을 함께 논의하는 협력의 장을 지향합니다.
         </p>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -197,8 +197,8 @@ function StackCardsScene() {
           );
         })}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: 10 }}>
+      <div className="show-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="show-dots" style={{ display: 'flex', gap: 10 }}>
           {layers.map((layer, index) => (
             <button key={layer.title} type="button" className={`gal-dot ${index === activeIndex ? 'active' : ''}`} onClick={() => goTo(index)} aria-label={`${layer.title} 보기`} />
           ))}
@@ -355,14 +355,14 @@ function HeritageScene() {
 
   return (
     <div ref={setSceneRootRef} style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: '4vh', gap: '3vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}>
+      <div className="gal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}>
         <div>
           <span className="mono">문화와 의례</span>
           <h2 style={{ fontFamily: 'Fraunces, serif', fontWeight: 300, fontSize: 'clamp(40px, 6vw, 96px)', lineHeight: 0.95, letterSpacing: '-0.03em', marginTop: 18 }}>
             전통의 빛이 <em style={{ color: 'var(--accent)', fontStyle: 'italic', fontWeight: 400 }}>함께</em> 이어집니다.
           </h2>
         </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div className="gal-controls" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <button type="button" className="gal-btn" onClick={() => stepGallery(-1)} disabled={activeIndex === 0} aria-label="이전 카드">
             ←
           </button>
@@ -388,8 +388,8 @@ function HeritageScene() {
           })}
         </div>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: 10 }}>
+      <div className="gal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="gal-dots" style={{ display: 'flex', gap: 10 }}>
           {cards.map((card, index) => (
             <button key={card.tag} className={`gal-dot ${index === activeIndex ? 'active' : ''}`} onClick={() => goTo(index)} aria-label={`${card.title} 보기`} />
           ))}
@@ -430,15 +430,15 @@ function PilgrimageScene() {
   };
 
   return (
-    <div ref={setSceneRootRef} style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: '4vh', gap: '3vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}>
+    <div ref={setSceneRootRef} className="pilgrimage-scene" style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: '4vh', gap: '3vh' }}>
+      <div className="gal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}>
         <div>
           <span className="mono">회원 종단과 네트워크</span>
           <h2 style={{ fontFamily: 'Fraunces, serif', fontWeight: 300, fontSize: 'clamp(40px, 6vw, 96px)', lineHeight: 0.95, letterSpacing: '-0.03em', marginTop: 18 }}>
             서로를 잇고, 사회와 <em style={{ color: 'var(--accent)', fontStyle: 'italic', fontWeight: 400 }}>소통하는</em> 길.
           </h2>
         </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div className="gal-controls" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <button type="button" className="gal-btn" onClick={() => stepShowcase(-1)} disabled={activeIndex === 0} aria-label="이전 카드">
             ←
           </button>
@@ -488,8 +488,8 @@ function PilgrimageScene() {
           );
         })}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: 10 }}>
+      <div className="gal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="gal-dots" style={{ display: 'flex', gap: 10 }}>
           {temples.map((temple, index) => (
             <button key={temple.title} type="button" className={`gal-dot ${index === activeIndex ? 'active' : ''}`} onClick={() => goTo(index)} aria-label={`${temple.title} 보기`} />
           ))}
@@ -519,7 +519,7 @@ function JoinScene() {
         </h2>
         <span className="mono">문의 안내</span>
       </div>
-      <div style={{ flex: 1, overflow: 'hidden' }}>
+      <div className="index-list" style={{ flex: 1, overflow: 'hidden' }}>
         {rows.map((row) => (
           <div
             className="index-row"
@@ -544,7 +544,7 @@ function JoinScene() {
         ))}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '3vh', paddingTop: '2vh', borderTop: '1px solid var(--rule)' }}>
-        <span className="mono">사단법인 한국불교종단연합회</span>
+        <span className="mono">대한불교종단총연합회</span>
         <span className="mono">함께 잇는 한국불교</span>
       </div>
     </div>
