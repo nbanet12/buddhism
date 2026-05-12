@@ -12,8 +12,8 @@ services:
 
   server:
     build:
-      context: ./server
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: server/Dockerfile
     environment:
       - SERVER_PORT=3001
       - DB_URL=${DB_URL}

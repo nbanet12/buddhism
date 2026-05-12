@@ -1,0 +1,5 @@
+# server 이미지 빌드 시 context 가 레포 루트일 때 전송량·캐시 무효를 줄임
+.git
+web-client/node_modules
+web-client/dist
+**/.DS_Store

@@ -10,7 +10,8 @@ services:
     runtime: docker
     region: singapore
     dockerfilePath: ./server/Dockerfile
-    dockerContext: ./server
+    # 레포 루트 — server/Dockerfile 의 COPY server/... 와 일치해야 함
+    dockerContext: .
     healthCheckPath: /api/public/health
     envVars:
       - key: DB_URL
