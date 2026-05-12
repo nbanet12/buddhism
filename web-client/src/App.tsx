@@ -10,7 +10,6 @@ import {
   TweaksPanel,
   useTweaks,
 } from './components/TweaksPanel';
-import { LotusBackground } from './components/LotusBackground';
 import { TiltSettingsProvider } from './components/Primitives';
 import { getAdministrationPostNo, getConceptPage, getNewsPostNo, type ConceptNavId } from './data/concept';
 import { useActiveSection } from './hooks/useActiveSection';
@@ -34,7 +33,7 @@ const TWEAK_DEFAULTS: TweakConfig = /*EDITMODE-BEGIN*/{
   "showProgress": true,
   "showTopbar": true,
   "showHint": true,
-  "showLotusBg": true,
+  "showLotusBg": false,
   "showScrollHud": false
 }/*EDITMODE-END*/;
 
@@ -259,14 +258,6 @@ export default function App() {
     if (!window.location.hash) window.location.hash = 'concept';
   }, []);
 
-  // 모바일에서는 기본적으로 연꽃 배경을 꺼서 스크롤 성능을 확보한다. (사용자가 토글로 다시 켤 수 있음)
-  useEffect(() => {
-    const mql = window.matchMedia?.('(max-width: 820px)');
-    if (!mql) return;
-    if (mql.matches && tweaks.showLotusBg) setTweak('showLotusBg', false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [visibleRoute]);
@@ -371,7 +362,6 @@ export default function App() {
 
   return (
     <TiltSettingsProvider intensity={tweaks.tiltIntensity}>
-      {currentRoute !== 'admin' && tweaks.showLotusBg ? <LotusBackground theme={tweaks.theme} /> : null}
       <div
         className={`page-transition ${isLeaving ? 'leaving' : 'entering'}`}
         key={currentRoute === 'admin' ? `admin:${visibleRoute}` : visibleRoute || 'layout'}
@@ -465,7 +455,7 @@ export default function App() {
         </TweakSection>
 
         <TweakSection title="배경">
-          <TweakToggle label="연꽃 배경" value={tweaks.showLotusBg} onChange={(value) => setTweak('showLotusBg', value)} />
+          <TweakToggle label="연꽃 배경" value={false} onChange={() => {}} disabled />
         </TweakSection>
 
         {import.meta.env.DEV ? (

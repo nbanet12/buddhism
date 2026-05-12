@@ -23,6 +23,7 @@ const tweaksStyle = `
   .twk-toggle[data-on="1"]{background:#34c759}
   .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
   .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+  .twk-toggle[disabled],.twk-toggle:disabled{opacity:.42;cursor:not-allowed}
   .twk-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:10px;background:rgba(0,0,0,.07)}
   .twk-mode button{appearance:none;border:0;border-radius:8px;background:transparent;color:rgba(41,38,27,.68);font:600 11px/1 ui-sans-serif,system-ui,-apple-system,sans-serif;padding:8px 10px;cursor:pointer}
   .twk-mode button[data-active="1"]{background:#fff;color:#29261b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -186,13 +187,34 @@ export function TweakSlider({ label, value, min = 0, max = 100, step = 1, unit =
   );
 }
 
-export function TweakToggle({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+export function TweakToggle({
+  label,
+  value,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+}) {
   return (
     <div className="twk-row twk-row-h">
       <div className="twk-lbl">
         <span>{label}</span>
       </div>
-      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'} role="switch" aria-checked={value} onClick={() => onChange(!value)}>
+      <button
+        type="button"
+        className="twk-toggle"
+        data-on={value ? '1' : '0'}
+        role="switch"
+        aria-checked={value}
+        aria-disabled={disabled}
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) onChange(!value);
+        }}
+      >
         <i />
       </button>
     </div>
