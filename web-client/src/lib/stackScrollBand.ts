@@ -11,4 +11,5 @@ export const STACK_CARD_DWELL_END = 0.62;
 /** 문화·의례(가로 갤러리), 회원 종단(슬라이드): 넓은 밴드 + 마지막 카드 체류 */
 export const GALLERY_SCROLL_LO = 0.06;
 export const GALLERY_SCROLL_HI = 0.94;
-export const GALLERY_DWELL_END = 0.58;
+/** 카드 전환은 이 지점까지 끝내고, 이후 스크롤은 마지막 카드 체류 */
+export const GALLERY_DWELL_END = 0.64;

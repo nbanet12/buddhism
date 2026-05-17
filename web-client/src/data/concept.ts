@@ -40,6 +40,16 @@ export function getConceptPage(route: string): ConceptPageId {
   return CONCEPT_NAV.some((item) => item.id === rest) ? (rest as ConceptPageId) : 'intro';
 }
 
+/** 고정 헤더 활성 메뉴 (page-transition 밖에서 사용) */
+export function getConceptHeaderPage(route: string): ConceptNavId {
+  if (route === 'support') return 'support';
+  if (route === 'login') return 'login';
+  if (route === 'signup') return 'signup';
+  if (route === 'admin' || route.startsWith('admin/')) return 'admin';
+  if (route.startsWith('concept')) return getConceptPage(route);
+  return 'intro';
+}
+
 export interface ConceptPageContent {
   kicker: string;
   title: string;
@@ -53,53 +63,62 @@ export interface ConceptPageContent {
 export const CONCEPT_PAGE_CONTENT: Record<ConceptSubPageId, ConceptPageContent> = {
   institutions: {
     kicker: '부설기관',
-    title: '연합회의 활동을 확장하는 부설기관',
-    description: '교육, 문화, 교류, 사회공헌을 담당하는 부설기관 정보를 페이지 단위로 안내합니다.',
+    title: '불교문화와 수행, 교육, 미디어를 연결하는 DBOA 네트워크',
+    description:
+      'SBC 서울불교방송·불교일보·문화 아카이브·Global Dharma Center 등 연합회 산하 기관과 미디어 네트워크를 안내합니다.',
     listLabel: '기관 현황',
     actionLabel: '보기',
     cards: [
-      { title: '문화 교류 기관', body: '전통문화와 현대적 소통을 연결하는 사업을 운영합니다.' },
-      { title: '교육 지원 기관', body: '회원 종단과 대중을 위한 교육 프로그램을 기획합니다.' },
-      { title: '사회공헌 기관', body: '자비행과 대사회 활동을 공동 사업으로 확장합니다.' },
+      {
+        title: 'SBC 서울불교방송',
+        body: '불교문화 및 법문 콘텐츠 방송, DBOA Dharma Channel 등 디지털 포교를 운영합니다.',
+      },
+      { title: '불교일보', body: '불교계 소식과 문화 콘텐츠를 전달하는 언론·홍보 플랫폼입니다.' },
+      { title: '불교문화 아카이브', body: '사찰·법문·전통문화 기록 및 디지털화 사업을 추진합니다.' },
     ],
     rows: [
-      { title: '전통문화 교류센터', meta: '문화행사 · 전시 · 포럼' },
-      { title: '불교교육 협력원', meta: '강좌 · 수련 · 교재 개발' },
-      { title: '사회공헌 지원단', meta: '나눔 · 캠페인 · 재난 지원' },
+      { title: 'SBC 서울불교방송', meta: '방송 · 법문 · Dharma Channel' },
+      { title: '불교일보', meta: '언론 · 보도 · 문화' },
+      { title: 'Global Dharma Center', meta: '국제교류 · 포럼 · 해외지부' },
+      { title: '불교문화 아카이브', meta: '기록 · 디지털 · 전승' },
     ],
   },
   members: {
     kicker: '회원단체 현황',
-    title: '회원단체와 종단 네트워크',
-    description: '회원 종단 및 협력 단체의 현황을 한눈에 확인할 수 있는 페이지입니다.',
+    title: '전국 230여 개 종단과 불교문화단체',
+    description:
+      '1984년 설립 이후 한국불교 최대 규모의 연합 네트워크로 성장하였으며, 종단 간 교류·협력·공동 법회를 이어가고 있습니다.',
     listLabel: '회원단체 목록',
     actionLabel: '상세',
     cards: [
-      { title: '종단별 현황', body: '각 종단의 기본 정보와 참여 현황을 정리합니다.' },
-      { title: '협력 네트워크', body: '공동 사업과 행사 참여 단체를 연결합니다.' },
-      { title: '자료 관리', body: '회원 정보와 변경 이력을 관리할 수 있는 구조입니다.' },
+      { title: '회원 종단', body: '전국 230여 개 불교 종단 및 불교문화단체가 참여합니다.' },
+      { title: '공동 법회', body: '국태민안·국운융창·남북평화통일 기원 대법회를 정례적으로 봉행합니다.' },
+      { title: '연합 체제', body: '총재·이사장·사무총장·사무국과 문화·홍보·국제·청년 위원회를 운영합니다.' },
     ],
     rows: [
-      { title: '회원 종단 A', meta: '전통문화 · 교육 협력' },
-      { title: '회원 종단 B', meta: '공동 법회 · 포럼 참여' },
-      { title: '협력 단체 C', meta: '사회공헌 · 캠페인' },
+      { title: '종단 연합 네트워크', meta: '230+ 회원 종단' },
+      { title: '중부본회', meta: '경기도 안성시 일죽면' },
+      { title: '강원연수원', meta: '영월군 · SBC·불교일보 연수원' },
+      { title: '서울·경기·강원 본회', meta: '전국 지부 운영' },
     ],
   },
   training: {
     kicker: '교육 및 수련',
-    title: '교육과 수련 프로그램 안내',
-    description: '정기 교육, 집중 수련, 청년 프로그램 등 참여형 콘텐츠를 페이지로 안내합니다.',
+    title: '배움으로 이어지는 수행과 지혜',
+    description:
+      '불교문화 교육, 명상, 법사 양성, 청년 프로그램과 템플스테이·집중 수련 등 현대인을 위한 교육·수련을 안내합니다.',
     listLabel: '프로그램',
     actionLabel: '신청',
     cards: [
-      { title: '정기 교육', body: '불교 이해와 종단 협력 사업을 위한 정기 강좌입니다.' },
-      { title: '집중 수련', body: '수행과 공동체 경험을 중심으로 구성된 수련 과정입니다.' },
-      { title: '청년 프로그램', body: '다음 세대와 연결되는 체험형 교육 프로그램입니다.' },
+      { title: '불교문화 교육', body: '전통 불교문화와 역사, 한국의 전통문화 과정' },
+      { title: '명상 프로그램', body: '현대인을 위한 마음 치유 명상, 청년명상대회 연계' },
+      { title: '법사·청년', body: '전법·수행 지도자 교육, 청년 웰니스·철학 콘텐츠' },
     ],
     rows: [
-      { title: '입문 교육 과정', meta: '월 1회 · 온라인/오프라인' },
-      { title: '공동 수련 캠프', meta: '분기별 · 2박 3일' },
-      { title: '청년 문화학교', meta: '상시 모집 · 워크숍' },
+      { title: '불교문화 교육', meta: '전통문화 · 역사' },
+      { title: '명상·웰니스', meta: '치유 · 청년' },
+      { title: '템플스테이·집중 수련', meta: '강원연수원 · 도량' },
+      { title: '법사 양성', meta: '전법 · 수행 지도' },
     ],
   },
   administration: {

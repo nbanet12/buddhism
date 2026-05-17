@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { DboaLogo } from './DboaLogo';
 import { CONCEPT_NAV, type ConceptNavId } from '../data/concept';
+import { DBOA_ORG } from '../data/dboa';
 import { useAuthSession } from '../hooks/useAuthSession';
 import { clearSession, isAdminRole } from '../lib/auth';
 
@@ -66,8 +68,11 @@ export function ConceptHeader({ currentPage, onNavigate }: ConceptHeaderProps) {
   return (
     <header className="concept-header" data-drawer-open={open ? '1' : '0'}>
       <button type="button" className="concept-header-brand" onClick={() => go('intro')}>
-        <span>대한불교</span>
-        <strong>종단총연합회</strong>
+        <DboaLogo className="concept-header-logo" />
+        <span className="concept-header-brand-text">
+          <span>{DBOA_ORG.nameKo.slice(0, 4)}</span>
+          <strong>{DBOA_ORG.nameKo.slice(4)}</strong>
+        </span>
       </button>
 
       <div className="concept-header-end">
@@ -156,7 +161,7 @@ export function ConceptHeader({ currentPage, onNavigate }: ConceptHeaderProps) {
             <div className="concept-drawer-head">
               <div className="concept-drawer-title">
                 <span className="mono">MENU</span>
-                <strong>대한불교종단총연합회</strong>
+                <strong>{DBOA_ORG.nameKo}</strong>
               </div>
               <button type="button" className="concept-drawer-close" onClick={() => setOpen(false)}>
                 닫기

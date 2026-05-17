@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollSection } from '../components/Primitives';
 import { SiteFooter } from '../components/SiteFooter';
-import { ConceptHeader } from '../components/ConceptHeader';
 import { ADMINISTRATION_PAGE_SIZE, ADMINISTRATION_POSTS } from '../data/administration-posts';
 import { CONCEPT_PAGE_CONTENT, type ConceptNavId, type ConceptPageContent, type ConceptPageId, type ConceptSubPageId } from '../data/concept';
 import { NEWS_NOTICE_PAGE_SIZE, NEWS_NOTICES } from '../data/news-notices';
@@ -34,8 +33,6 @@ export function ConceptPage({
   const isMobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 820px)')?.matches;
   return (
     <>
-      {tweaks.showTopbar && <ConceptHeader currentPage={page} onNavigate={onNavigate} />}
-
       {page === 'intro' ? (
         <>
           <main className="stage concept-stage">
@@ -57,6 +54,12 @@ export function ConceptPage({
 
               const lateFadeSection =
                 section.id === 'stackShow' || section.id === 'heritage' || section.id === 'pilgrimage';
+              const fadeTiming =
+                section.id === 'heritage'
+                  ? { sceneRecedeStart: 0.86 as const, sceneFadeStart: 0.97 as const }
+                  : lateFadeSection
+                    ? { sceneRecedeStart: 0.78 as const, sceneFadeStart: 0.9 as const }
+                    : {};
 
               const sectionEl = (
                 <ScrollSection
@@ -68,9 +71,7 @@ export function ConceptPage({
                   trackHeight={`${trackHeight}vh`}
                   scaleMin={tweaks.scaleMin}
                   blurMax={tweaks.blurMax}
-                  {...(lateFadeSection
-                    ? { sceneRecedeStart: 0.78 as const, sceneFadeStart: 0.9 as const }
-                    : {})}
+                  {...fadeTiming}
                 >
                   <Scene />
                 </ScrollSection>
@@ -1126,10 +1127,10 @@ function TrainingPage({ meta }: { meta: ConceptPageContent }) {
       <section className="training-hero">
         <div className="training-hero-copy">
           <span className="mono">{meta.kicker}</span>
-          <h1>교육 목표와 설립 취지</h1>
+          <h1>배움으로 이어지는 수행과 지혜</h1>
           <p>
-            대한불교종단총연합회 불교교육 강좌는 불교의 사상과 교리, 수행과 전통문화를 함께 배우며
-            지혜와 자비를 사회 속에서 실천하는 선지식 양성을 목표로 합니다.
+            불교문화 교육, 명상, 법사 양성, 청년 프로그램과 템플스테이·집중 수련을 통해 현대인을 위한
+            불교문화 교육을 제공합니다. 몸과 마음을 비우고 본래의 나를 마주하는 시간을 안내합니다.
           </p>
         </div>
       </section>

@@ -11,7 +11,13 @@ import {
   useTweaks,
 } from './components/TweaksPanel';
 import { TiltSettingsProvider } from './components/Primitives';
-import { getAdministrationPostNo, getConceptPage, getNewsPostNo, type ConceptNavId } from './data/concept';
+import {
+  getAdministrationPostNo,
+  getConceptHeaderPage,
+  getConceptPage,
+  getNewsPostNo,
+  type ConceptNavId,
+} from './data/concept';
 import { useActiveSection } from './hooks/useActiveSection';
 import { computeTrackProgress } from './hooks/useScrollProgress';
 import { AdminShell } from './admin/AdminShell';
@@ -339,6 +345,14 @@ export default function App() {
     setRoute('');
   };
 
+  const showSiteHeader =
+    tweaks.showTopbar &&
+    (currentRoute === 'concept' ||
+      currentRoute === 'support' ||
+      currentRoute === 'login' ||
+      currentRoute === 'signup');
+  const headerPage = getConceptHeaderPage(visibleRoute);
+
   const navigateConcept = (page: ConceptNavId) => {
     if (page === 'support') {
       navigate('support');
@@ -362,6 +376,7 @@ export default function App() {
 
   return (
     <TiltSettingsProvider intensity={tweaks.tiltIntensity}>
+      {showSiteHeader ? <ConceptHeader currentPage={headerPage} onNavigate={navigateConcept} /> : null}
       <div
         className={`page-transition ${isLeaving ? 'leaving' : 'entering'}`}
         key={currentRoute === 'admin' ? `admin:${visibleRoute}` : visibleRoute || 'layout'}
@@ -369,19 +384,16 @@ export default function App() {
       >
         {currentRoute === 'support' ? (
           <>
-            {tweaks.showTopbar && <ConceptHeader currentPage="support" onNavigate={navigateConcept} />}
             <SupportPage />
             <SiteFooter />
           </>
         ) : currentRoute === 'login' ? (
           <>
-            {tweaks.showTopbar && <ConceptHeader currentPage="login" onNavigate={navigateConcept} />}
             <LoginPage onNavigate={navigateConcept} onLoggedIn={() => navigateConcept('intro')} />
             <SiteFooter />
           </>
         ) : currentRoute === 'signup' ? (
           <>
-            {tweaks.showTopbar && <ConceptHeader currentPage="signup" onNavigate={navigateConcept} />}
             <SignupPage onNavigate={navigateConcept} />
             <SiteFooter />
           </>
