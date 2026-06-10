@@ -102,6 +102,29 @@ export function clearSession(): void {
   notifyAuthChanged();
 }
 
+function authHeaders(extra?: Record<string, string>): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...extra };
+  const token = readAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+async function parseJsonResponse<T>(res: Response, path: string): Promise<T> {
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(summarizeHttpError(res.status, text, path));
+  }
+  const trimmed = text.trim();
+  if (!trimmed) {
+    throw new Error('서버가 빈 본문으로 응답했습니다.');
+  }
+  try {
+    return JSON.parse(trimmed) as T;
+  } catch {
+    throw new Error(`응답을 JSON으로 읽을 수 없습니다: ${trimmed.slice(0, 200)}`);
+  }
+}
+
 export async function postJson<T>(path: string, body: unknown): Promise<T> {
   let serialized: string;
   try {
@@ -115,24 +138,26 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
 
   const res = await fetch(apiUrl(path), {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json; charset=UTF-8',
-      Accept: 'application/json',
-    },
+    headers: authHeaders({ 'Content-Type': 'application/json; charset=UTF-8' }),
     body: serialized,
   });
-  const text = await res.text();
+  return parseJsonResponse<T>(res, path);
+}
+
+export async function putJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(apiUrl(path), {
+    method: 'PUT',
+    headers: authHeaders({ 'Content-Type': 'application/json; charset=UTF-8' }),
+    body: JSON.stringify(body ?? {}),
+  });
+  return parseJsonResponse<T>(res, path);
+}
+
+export async function deleteJson(path: string): Promise<void> {
+  const res = await fetch(apiUrl(path), { method: 'DELETE', headers: authHeaders() });
   if (!res.ok) {
+    const text = await res.text();
     throw new Error(summarizeHttpError(res.status, text, path));
-  }
-  const trimmed = text.trim();
-  if (!trimmed) {
-    throw new Error('서버가 빈 본문으로 응답했습니다. 로그인 URL·프록시 설정을 확인하세요.');
-  }
-  try {
-    return JSON.parse(trimmed) as T;
-  } catch {
-    throw new Error(`응답을 JSON으로 읽을 수 없습니다: ${trimmed.slice(0, 200)}`);
   }
 }
 
@@ -153,22 +178,6 @@ export function readAccessToken(): string | null {
 }
 
 export async function getJson<T>(path: string): Promise<T> {
-  const token = readAccessToken();
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(apiUrl(path), { method: 'GET', headers });
-  const text = await res.text();
-  if (!res.ok) {
-    throw new Error(summarizeHttpError(res.status, text, path));
-  }
-  const trimmed = text.trim();
-  if (!trimmed) {
-    throw new Error('서버가 빈 본문으로 응답했습니다.');
-  }
-  try {
-    return JSON.parse(trimmed) as T;
-  } catch {
-    throw new Error(`응답을 JSON으로 읽을 수 없습니다: ${trimmed.slice(0, 200)}`);
-  }
+  const res = await fetch(apiUrl(path), { method: 'GET', headers: authHeaders() });
+  return parseJsonResponse<T>(res, path);
 }

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useScrollProgressForElement } from '../hooks/useScrollProgress';
 import type { SectionMeta } from '../types/site';
 
@@ -31,6 +32,31 @@ interface ScrollSectionProps extends PropsWithChildren {
   sceneRecedeStart?: number;
   /** 이 값 이후부터 전체 씬 블러·페이드. 긴 트랙 섹션은 늦춰 마지막까지 선명하게 */
   sceneFadeStart?: number;
+}
+
+/** 모바일 등 — sticky·긴 트랙 없이 일반 문서 흐름으로 쌓는 섹션 */
+export function SimpleScrollSection({
+  index,
+  label,
+  num,
+  children,
+}: Pick<ScrollSectionProps, 'index' | 'label' | 'num' | 'children'>) {
+  const { ref, inView } = useScrollReveal<HTMLElement>();
+
+  return (
+    <section
+      ref={ref}
+      className={`simple-section${inView ? ' simple-section--in-view' : ''}`}
+      data-section-index={index}
+      data-screen-label={`${String(index + 1).padStart(2, '0')} ${label}`}
+    >
+      <header className="simple-section-meta" aria-hidden="true">
+        <span className="num">{num}</span>
+        <span className="label">{label}</span>
+      </header>
+      <div className="simple-section-body">{children}</div>
+    </section>
+  );
 }
 
 export function ScrollSection({
@@ -174,17 +200,9 @@ export function Progress({ sections, active }: ProgressProps) {
   const goTo = (index: number) => {
     // data-section-index는 .scene-track에만 둠. 레이아웃 첫 화면은 .layout-first-section (높이≈100vh로 progress가 항상 1이 되는 문제 방지)
     let el: HTMLElement | null = null;
-    if (document.querySelector('main.layout-stage')) {
-      el =
-        index === 0
-          ? document.querySelector<HTMLElement>('main.layout-stage .layout-first-section')
-          : document.querySelector<HTMLElement>(
-              `main.layout-stage .scene-track[data-section-index="${String(index)}"]`,
-            );
-    } else {
-      el = document.querySelector<HTMLElement>(
-        `main.concept-stage .scene-track[data-section-index="${String(index)}"]`,
-      );
+    const stageRoot = document.querySelector('main.layout-stage, main.concept-stage');
+    if (stageRoot) {
+      el = stageRoot.querySelector<HTMLElement>(`[data-section-index="${String(index)}"]`);
     }
     if (!el) return;
 

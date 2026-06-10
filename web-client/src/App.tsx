@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { isScrollDebugEnabled } from './lib/scrollDebug';
 import { ConceptHeader } from './components/ConceptHeader';
+import { hasSeenSplash, SplashScreen } from './components/SplashScreen';
 import { SiteFooter } from './components/SiteFooter';
 import {
   TweakColor,
@@ -16,14 +18,18 @@ import {
   getConceptHeaderPage,
   getConceptPage,
   getNewsPostNo,
+  getPressArticleNo,
   type ConceptNavId,
 } from './data/concept';
 import { useActiveSection } from './hooks/useActiveSection';
+import { usePageSeo } from './hooks/usePageSeo';
+import { legacyHashToPath, pathForNav, sectionForPath } from './lib/routes';
 import { computeTrackProgress } from './hooks/useScrollProgress';
 import { AdminShell } from './admin/AdminShell';
 import { LoginPage, SignupPage } from './pages/AuthPages';
 import { ConceptPage } from './pages/ConceptPage';
 import { LayoutPage, LAYOUT_SECTIONS } from './pages/LayoutPage';
+import { MembershipJoinPage } from './pages/MembershipJoinPage';
 import { SupportPage } from './pages/SupportPage';
 import type { TweakConfig } from './types/site';
 
@@ -220,28 +226,23 @@ function DevScrollHud() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const pathname = location.pathname;
+  const [showSplash, setShowSplash] = useState(() => !hasSeenSplash());
+  const handleSplashDone = useCallback(() => setShowSplash(false), []);
   const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const [hintVisible, setHintVisible] = useState(true);
-  const [route, setRoute] = useState(() => window.location.hash.replace('#', '') || 'concept');
-  const [visibleRoute, setVisibleRoute] = useState(route);
+  const [visiblePathname, setVisiblePathname] = useState(pathname);
   const [isLeaving, setIsLeaving] = useState(false);
-  const isAdminSection = visibleRoute === 'admin' || visibleRoute.startsWith('admin/');
-  const currentRoute =
-    visibleRoute === 'support'
-      ? 'support'
-      : visibleRoute === 'login'
-        ? 'login'
-        : visibleRoute === 'signup'
-          ? 'signup'
-          : isAdminSection
-            ? 'admin'
-            : visibleRoute.startsWith('concept')
-              ? 'concept'
-              : '';
-  const conceptPage = getConceptPage(visibleRoute);
-  const administrationPostNo = getAdministrationPostNo(visibleRoute);
-  const newsPostNo = getNewsPostNo(visibleRoute);
+  const currentRoute = sectionForPath(visiblePathname);
+  const conceptPage = getConceptPage(visiblePathname);
+  const administrationPostNo = getAdministrationPostNo(visiblePathname);
+  const newsPostNo = getNewsPostNo(visiblePathname);
+  const pressArticleNo = getPressArticleNo(visiblePathname);
   const active = useActiveSection(currentRoute === '' ? LAYOUT_SECTIONS.length : 0);
+
+  usePageSeo(pathname);
 
   useEffect(() => {
     const onScroll = () => {
@@ -252,42 +253,42 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // 예전 `#concept/members` 등 북마크 → History path
   useEffect(() => {
-    const onHashChange = () => setRoute(window.location.hash.replace('#', ''));
-
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  // 기본 진입은 컨셉으로. (레이아웃은 토글로 접근)
-  useEffect(() => {
-    if (!window.location.hash) window.location.hash = 'concept';
-  }, []);
+    const hash = window.location.hash;
+    if (!hash || hash === '#') return;
+    const target = legacyHashToPath(hash.slice(1));
+    if (!target) return;
+    const nextUrl = `${target}${window.location.search}`;
+    window.history.replaceState(null, '', nextUrl);
+    navigate(nextUrl, { replace: true });
+  }, [navigate]);
 
   useEffect(() => {
+    if (visiblePathname.startsWith('/admin')) return;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [visibleRoute]);
+  }, [visiblePathname]);
 
   useEffect(() => {
-    if (route === visibleRoute) return;
+    if (pathname === visiblePathname) return;
 
-    const goingAdmin = route === 'admin' || route.startsWith('admin/');
-    const leavingAdmin = visibleRoute === 'admin' || visibleRoute.startsWith('admin/');
+    const goingAdmin = pathname.startsWith('/admin');
+    const leavingAdmin = visiblePathname.startsWith('/admin');
     // 관리자 콘솔 ↔ 사이트 전환 시 260ms 지연되면 그동안 컨셉(헤더 포함)이 남아 보이므로 즉시 반영
     if (goingAdmin || leavingAdmin) {
-      setVisibleRoute(route);
+      setVisiblePathname(pathname);
       setIsLeaving(false);
       return;
     }
 
     setIsLeaving(true);
     const timeout = window.setTimeout(() => {
-      setVisibleRoute(route);
+      setVisiblePathname(pathname);
       setIsLeaving(false);
     }, 260);
 
     return () => window.clearTimeout(timeout);
-  }, [route, visibleRoute]);
+  }, [pathname, visiblePathname]);
 
   useEffect(() => {
     if (currentRoute === '') {
@@ -335,56 +336,40 @@ export default function App() {
     setTweak('background', THEME_COLORS[theme].background);
   };
 
-  const navigate = (target: string) => {
-    if (target) {
-      window.location.hash = target;
-      return;
-    }
-
-    window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`);
-    setRoute('');
-  };
-
   const showSiteHeader =
     tweaks.showTopbar &&
     (currentRoute === 'concept' ||
+      currentRoute === 'join' ||
       currentRoute === 'support' ||
       currentRoute === 'login' ||
       currentRoute === 'signup');
-  const headerPage = getConceptHeaderPage(visibleRoute);
+  const headerPage = getConceptHeaderPage(visiblePathname);
 
   const navigateConcept = (page: ConceptNavId) => {
-    if (page === 'support') {
-      navigate('support');
-      return;
-    }
-    if (page === 'login') {
-      navigate('login');
-      return;
-    }
-    if (page === 'signup') {
-      navigate('signup');
-      return;
-    }
-    if (page === 'admin') {
-      navigate('admin');
-      return;
-    }
-
-    navigate(page === 'intro' ? 'concept' : `concept/${page}`);
+    navigate(pathForNav(page));
   };
 
   return (
     <TiltSettingsProvider intensity={tweaks.tiltIntensity}>
+      {showSplash ? <SplashScreen onDone={handleSplashDone} /> : null}
       {showSiteHeader ? <ConceptHeader currentPage={headerPage} onNavigate={navigateConcept} /> : null}
       <div
-        className={`page-transition ${isLeaving ? 'leaving' : 'entering'}`}
-        key={currentRoute === 'admin' ? `admin:${visibleRoute}` : visibleRoute || 'layout'}
+        className={
+          currentRoute === 'admin'
+            ? 'page-transition page-transition--admin'
+            : `page-transition ${isLeaving ? 'leaving' : 'entering'}`
+        }
+        key={currentRoute === 'admin' ? 'admin' : visiblePathname || 'layout'}
         style={{ position: 'relative', zIndex: 1 }}
       >
         {currentRoute === 'support' ? (
           <>
             <SupportPage />
+            <SiteFooter />
+          </>
+        ) : currentRoute === 'join' ? (
+          <>
+            <MembershipJoinPage />
             <SiteFooter />
           </>
         ) : currentRoute === 'login' ? (
@@ -398,12 +383,13 @@ export default function App() {
             <SiteFooter />
           </>
         ) : currentRoute === 'admin' ? (
-          <AdminShell route={visibleRoute} onNavigate={navigateConcept} />
+          <AdminShell pathname={visiblePathname} onNavigate={navigateConcept} onAdminNavigate={navigate} />
         ) : currentRoute === 'concept' ? (
           <ConceptPage
             page={conceptPage}
             administrationPostNo={administrationPostNo}
             newsPostNo={newsPostNo}
+            pressArticleNo={pressArticleNo}
             tweaks={tweaks}
             hintVisible={hintVisible}
             onNavigate={navigateConcept}
@@ -417,13 +403,14 @@ export default function App() {
       <TweaksPanel title="화면 설정">
         <TweakSection title="페이지">
           <div className="twk-mode" role="radiogroup" aria-label="페이지 선택">
-            <button type="button" data-active={currentRoute === '' ? '1' : '0'} role="radio" aria-checked={currentRoute === ''} onClick={() => navigate('')}>
+            <button type="button" data-active={currentRoute === '' ? '1' : '0'} role="radio" aria-checked={currentRoute === ''} onClick={() => navigate('/layout')}>
               레이아웃
             </button>
             <button
               type="button"
               data-active={
                 currentRoute === 'concept' ||
+                currentRoute === 'join' ||
                 currentRoute === 'support' ||
                 currentRoute === 'login' ||
                 currentRoute === 'signup'
@@ -433,11 +420,12 @@ export default function App() {
               role="radio"
               aria-checked={
                 currentRoute === 'concept' ||
+                currentRoute === 'join' ||
                 currentRoute === 'support' ||
                 currentRoute === 'login' ||
                 currentRoute === 'signup'
               }
-              onClick={() => navigate('concept')}
+              onClick={() => navigate('/')}
             >
               컨셉
             </button>

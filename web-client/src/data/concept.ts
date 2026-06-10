@@ -1,53 +1,74 @@
-export type ConceptPageId = 'intro' | 'institutions' | 'members' | 'training' | 'administration' | 'news' | 'civil';
+import { normalizePathname } from '../lib/routes';
+import { SITE_FACTS } from './site-facts';
+
+export type ConceptPageId =
+  | 'intro'
+  | 'institutions'
+  | 'members'
+  | 'training'
+  | 'administration'
+  | 'news'
+  | 'press'
+  | 'civil';
 export type ConceptSubPageId = Exclude<ConceptPageId, 'intro'>;
-export type ConceptNavId = ConceptPageId | 'support' | 'login' | 'signup' | 'admin';
+export type ConceptNavId = ConceptPageId | 'join' | 'support' | 'login' | 'signup' | 'admin';
 
 export const CONCEPT_NAV: Array<{ id: ConceptNavId; label: string; group: 'landing' | 'admin' | 'civil' }> = [
   { id: 'intro', label: '연합회 소개', group: 'landing' },
-  { id: 'institutions', label: '부설기관', group: 'landing' },
+  // { id: 'institutions', label: '부설기관', group: 'landing' },
   { id: 'members', label: '회원단체 현황', group: 'landing' },
   { id: 'training', label: '교육 및 수련', group: 'landing' },
+  { id: 'press', label: '뉴스', group: 'landing' },
   { id: 'administration', label: '종무 행정', group: 'admin' },
-  { id: 'news', label: '공지 및 일정', group: 'admin' },
+  { id: 'news', label: '공지사항', group: 'admin' },
+  { id: 'join', label: '가입 안내', group: 'civil' },
   { id: 'civil', label: '민원', group: 'civil' },
   { id: 'support', label: '후원안내', group: 'civil' },
 ];
 
-const conceptPath = (route: string) => route.replace(/^concept\/?/, '') || 'intro';
-
-/** `#concept/administration/post/12` → 12, 그 외 null */
-export function getAdministrationPostNo(route: string): number | null {
-  const rest = conceptPath(route);
-  const m = /^administration\/post\/(\d+)$/.exec(rest);
+/** `/administration/post/12` → 12, 그 외 null */
+export function getAdministrationPostNo(pathname: string): number | null {
+  const m = /^\/administration\/post\/(\d+)$/.exec(normalizePathname(pathname));
   if (!m) return null;
   const n = Number(m[1]);
   return Number.isFinite(n) ? n : null;
 }
 
-/** `#concept/news/post/12` → 12, 그 외 null */
-export function getNewsPostNo(route: string): number | null {
-  const rest = conceptPath(route);
-  const m = /^news\/post\/(\d+)$/.exec(rest);
+/** `/news/post/12` → 12, 그 외 null */
+export function getNewsPostNo(pathname: string): number | null {
+  const m = /^\/news\/post\/(\d+)$/.exec(normalizePathname(pathname));
   if (!m) return null;
   const n = Number(m[1]);
   return Number.isFinite(n) ? n : null;
 }
 
-export function getConceptPage(route: string): ConceptPageId {
-  const rest = conceptPath(route);
-  if (/^administration\/post\/\d+$/.test(rest)) return 'administration';
-  if (/^news\/post\/\d+$/.test(rest)) return 'news';
-  return CONCEPT_NAV.some((item) => item.id === rest) ? (rest as ConceptPageId) : 'intro';
+/** `/press/article/3` → 3 (게재일 순 번호), 그 외 null */
+export function getPressArticleNo(pathname: string): number | null {
+  const m = /^\/press\/article\/(\d+)$/.exec(normalizePathname(pathname));
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function getConceptPage(pathname: string): ConceptPageId {
+  const path = normalizePathname(pathname);
+  if (path === '/' || path === '/intro') return 'intro';
+  if (/^\/administration\/post\/\d+$/.test(path)) return 'administration';
+  if (/^\/news\/post\/\d+$/.test(path)) return 'news';
+  if (/^\/press\/article\/\d+$/.test(path)) return 'press';
+  const segment = path.slice(1);
+  return CONCEPT_NAV.some((item) => item.id === segment) ? (segment as ConceptPageId) : 'intro';
 }
 
 /** 고정 헤더 활성 메뉴 (page-transition 밖에서 사용) */
-export function getConceptHeaderPage(route: string): ConceptNavId {
-  if (route === 'support') return 'support';
-  if (route === 'login') return 'login';
-  if (route === 'signup') return 'signup';
-  if (route === 'admin' || route.startsWith('admin/')) return 'admin';
-  if (route.startsWith('concept')) return getConceptPage(route);
-  return 'intro';
+export function getConceptHeaderPage(pathname: string): ConceptNavId {
+  const path = normalizePathname(pathname);
+  if (path === '/join') return 'join';
+  if (path === '/support') return 'support';
+  if (path === '/login') return 'login';
+  if (path === '/signup') return 'signup';
+  if (path === '/admin' || path.startsWith('/admin/')) return 'admin';
+  return getConceptPage(pathname);
 }
 
 export interface ConceptPageContent {
@@ -85,18 +106,24 @@ export const CONCEPT_PAGE_CONTENT: Record<ConceptSubPageId, ConceptPageContent> 
   },
   members: {
     kicker: '회원단체 현황',
-    title: '전국 230여 개 종단과 불교문화단체',
+    title: `전국 ${SITE_FACTS.memberOrgCountLabel} 등록 회원단체`,
     description:
-      '1984년 설립 이후 한국불교 최대 규모의 연합 네트워크로 성장하였으며, 종단 간 교류·협력·공동 법회를 이어가고 있습니다.',
+      `${SITE_FACTS.foundedYear}년 설립, ${SITE_FACTS.unificationYear}년 ${SITE_FACTS.unificationOrdersAtEvent}개 종단 대표가 개칭한 이래 종단 간 교류·협력·공동 법회를 이어가고 있습니다. ${SITE_FACTS.memberOrgCountNote}`,
     listLabel: '회원단체 목록',
     actionLabel: '상세',
     cards: [
-      { title: '회원 종단', body: '전국 230여 개 불교 종단 및 불교문화단체가 참여합니다.' },
+      {
+        title: '회원 종단',
+        body: `등록 명단 기준 전국 ${SITE_FACTS.memberOrgCountLabel} 불교 종단·문화단체가 참여합니다.`,
+      },
       { title: '공동 법회', body: '국태민안·국운융창·남북평화통일 기원 대법회를 정례적으로 봉행합니다.' },
-      { title: '연합 체제', body: '총재·이사장·사무총장·사무국과 문화·홍보·국제·청년 위원회를 운영합니다.' },
+      {
+        title: '연합 체제',
+        body: '법인 이사장 권대희, 사무총장 지장 스님, 사무국장 유영준과 문화·홍보·국제·청년 위원회가 연합을 운영합니다.',
+      },
     ],
     rows: [
-      { title: '종단 연합 네트워크', meta: '230+ 회원 종단' },
+      { title: '종단 연합 네트워크', meta: `${SITE_FACTS.memberOrgCountLabel} 등록 회원단체` },
       { title: '중부본회', meta: '경기도 안성시 일죽면' },
       { title: '강원연수원', meta: '영월군 · SBC·불교일보 연수원' },
       { title: '서울·경기·강원 본회', meta: '전국 지부 운영' },
@@ -106,19 +133,19 @@ export const CONCEPT_PAGE_CONTENT: Record<ConceptSubPageId, ConceptPageContent> 
     kicker: '교육 및 수련',
     title: '배움으로 이어지는 수행과 지혜',
     description:
-      '불교문화 교육, 명상, 법사 양성, 청년 프로그램과 템플스테이·집중 수련 등 현대인을 위한 교육·수련을 안내합니다.',
+      '불교교육 강좌, 문화·포교 사업, 법계 과정을 안내합니다. 사교교원 대법당 정규 강좌와 연합 교육·문화 행사를 확인할 수 있습니다.',
     listLabel: '프로그램',
     actionLabel: '신청',
     cards: [
-      { title: '불교문화 교육', body: '전통 불교문화와 역사, 한국의 전통문화 과정' },
-      { title: '명상 프로그램', body: '현대인을 위한 마음 치유 명상, 청년명상대회 연계' },
-      { title: '법사·청년', body: '전법·수행 지도자 교육, 청년 웰니스·철학 콘텐츠' },
+      { title: '불교교육 강좌', body: '불교학·미술·사상·전통문화 1년 과정' },
+      { title: '문화·포교 사업', body: '문화주간, 명상대회, 법사 전법, 찬불가 대회' },
+      { title: '법계·수료', body: '선법·중법·대법·승법·종사 단계별 과정' },
     ],
     rows: [
-      { title: '불교문화 교육', meta: '전통문화 · 역사' },
-      { title: '명상·웰니스', meta: '치유 · 청년' },
-      { title: '템플스테이·집중 수련', meta: '강원연수원 · 도량' },
-      { title: '법사 양성', meta: '전법 · 수행 지도' },
+      { title: '정규 강좌', meta: '사교교원 대법당' },
+      { title: '문화·명상', meta: '문화주간 · 명상대회' },
+      { title: '법사·전법', meta: '전법 · 찬불가' },
+      { title: '산하 단체', meta: '법사대학 · 포교회' },
     ],
   },
   administration: {
@@ -131,10 +158,19 @@ export const CONCEPT_PAGE_CONTENT: Record<ConceptSubPageId, ConceptPageContent> 
     rows: [],
   },
   news: {
-    kicker: '공지 및 일정',
-    title: '공지사항과 행사 일정',
-    description: '연합회 공지·안내는 게시판에서 확인하고, 주요 행사는 달력에서 일정을 살펴볼 수 있습니다.',
+    kicker: '공지사항',
+    title: '공지사항',
+    description: '연합회 공지와 안내를 확인할 수 있습니다.',
     listLabel: '공지 목록',
+    actionLabel: '읽기',
+    cards: [],
+    rows: [],
+  },
+  press: {
+    kicker: '뉴스',
+    title: '연합회 관련 보도',
+    description: '연합회·종단 관련 보도를 모아 확인할 수 있습니다.',
+    listLabel: '기사 목록',
     actionLabel: '읽기',
     cards: [],
     rows: [],
@@ -142,7 +178,8 @@ export const CONCEPT_PAGE_CONTENT: Record<ConceptSubPageId, ConceptPageContent> 
   civil: {
     kicker: '민원 접수',
     title: '문의와 민원을 접수하는 페이지',
-    description: '방문자가 행정 문의, 회원단체 문의, 교육 문의 등을 남길 수 있는 접수 화면입니다.',
+    description:
+      '행정·회원단체·교육·수련 관련 문의를 접수합니다. 접수된 민원은 사무국에서 확인·처리합니다.',
     listLabel: '민원',
     actionLabel: '접수',
     cards: [],

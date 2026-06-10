@@ -1,16 +1,18 @@
 /**
  * DBOA 공식 사업계획서·docs/data.md 기반 사이트 카피.
  */
+import type { SiteImageId } from './site-images';
+import { SITE_FACTS } from './site-facts';
 
 export const DBOA_ORG = {
   nameKo: '대한불교종단총연합회',
   nameEn: 'Daehan Buddhist Orders Association',
   abbr: 'DBOA',
-  founded: 1984,
+  founded: SITE_FACTS.foundedYear,
   founder: '일붕 서경보 스님',
   legalStatus: '비영리 사단법인 (문화체육관광부 소관 종교법인)',
-  registered: '2012년 3월 2일',
-  memberOrders: '230여 개',
+  registered: SITE_FACTS.legalRegisteredAt,
+  memberOrders: SITE_FACTS.memberOrgCountLabel,
   vision: '하나의 법향, 다양한 길',
   visionSub: '한국불교의 조화와 통합을 이끄는 중심 연합체',
   hq: '경기도 안성시 일죽면 주래본죽로 315-17 (중부본회)',
@@ -21,7 +23,7 @@ export const DBOA_HERO = {
   title: '하나의 법향, 다양한 길',
   lead: '한국불교의 조화와 통합을 이끄는 중심 연합체',
   body:
-    '1984년 설립 이후 전국 230여 개 종단과 불교문화단체가 함께, 한국 불교의 전통과 미래를 이어 가고 있습니다.',
+    `1984년 설립 이후 전국 등록 회원단체 ${SITE_FACTS.memberOrgCountLabel}가 함께, 한국 불교의 전통과 미래를 이어 가고 있습니다.`,
 } as const;
 
 export const DBOA_SECTION_COPY = {
@@ -30,7 +32,7 @@ export const DBOA_SECTION_COPY = {
     title: '대한불교종단총연합회',
     lead: '서로 다른 종단이 한 자리에 모여, 공동의 법향 아래 협력합니다.',
     body:
-      '1984년 일붕 서경보 스님이 창설하신 이래, 문화체육관광부 소관 비영리 사단법인으로 전국 230여 개 불교 종단·문화단체가 참여하는 한국불교 최대 규모의 연합 네트워크입니다.',
+      `1984년 일붕 서경보 스님이 창설하신 이래, 문화체육관광부 소관 비영리 사단법인으로 등록 회원단체 ${SITE_FACTS.memberOrgCountLabel}가 참여하는 한국불교 연합 네트워크입니다.`,
     timelineTitle: '주요 연혁',
   },
   values: {
@@ -85,6 +87,7 @@ export const DBOA_TIMELINE: Array<{ year: string; label: string }> = [
   { year: '1987', label: '제18차 세계불교도대회 개최' },
   { year: '1994', label: '대한불교종단총연합회로 개칭 · 국태민안 대법회 정례화' },
   { year: '2012', label: '문화체육관광부 인가 비영리 사단법인 등록' },
+  { year: '2025', label: '사원총회 — 권대희 이사장 취임 (유일수 법사 퇴임)' },
   { year: '2025–2030', label: '글로벌 불교문화 플랫폼 추진' },
 ];
 
@@ -93,7 +96,7 @@ export const DBOA_CORE_VALUES: Array<{
   title: string;
   meta: string;
   body: string;
-  img: string;
+  imageId: SiteImageId;
   stat: string;
   statLabel: string;
 }> = [
@@ -102,7 +105,7 @@ export const DBOA_CORE_VALUES: Array<{
     title: '종단 간 존중',
     meta: '연대의 전제',
     body: '서로 다른 전통을 존중하며, 공동 의제를 함께 논의하고 한국불교의 통합을 이끕니다.',
-    img: '종단 연합 / 회의',
+    imageId: 'values.harmony',
     stat: '01',
     statLabel: '화합',
   },
@@ -111,7 +114,7 @@ export const DBOA_CORE_VALUES: Array<{
     title: '문화·교육 콘텐츠',
     meta: '개방과 확산',
     body: '문화·교육·수련 콘텐츠를 열고 나눕니다. SBC 서울불교방송과 불교일보 등 미디어 네트워크로 연결합니다.',
-    img: '미디어 / 문화 콘텐츠',
+    imageId: 'values.share',
     stat: '02',
     statLabel: '공유',
   },
@@ -120,7 +123,7 @@ export const DBOA_CORE_VALUES: Array<{
     title: '사회공헌',
     meta: '자비와 공익',
     body: '자비와 공익을 바탕으로 불교자비행복기금, 환경 보존, 명상 치유 사업을 이어 갑니다.',
-    img: '사회공헌 / 봉사',
+    imageId: 'values.practice',
     stat: '03',
     statLabel: '실천',
   },
@@ -129,36 +132,36 @@ export const DBOA_CORE_VALUES: Array<{
     title: '불교문화 계승',
     meta: '현대적 계승',
     body: '불교문화와 수행 정신을 오늘에 맞게 이어 갑니다. 사찰문화 아카이브, 불교문화주간, 예술상 등이 그 중심입니다.',
-    img: '전통문화 / 사찰',
+    imageId: 'values.heritage',
     stat: '04',
     statLabel: '전승',
   },
 ];
 
-export const DBOA_STRATEGIC_INITIATIVES: Array<{ tag: string; title: string; body: string; img: string }> = [
+export const DBOA_STRATEGIC_INITIATIVES: Array<{ tag: string; title: string; body: string; imageId: SiteImageId }> = [
   {
     tag: '문화',
     title: '불교문화 플랫폼',
     body: '불교문화주간, 예술상, 청년 명상대회, 법사 전법·찬불가 대회 등 시민이 함께하는 행사를 정례화합니다.',
-    img: '불교문화주간 / 행사',
+    imageId: 'initiative.culture',
   },
   {
     tag: '국제',
     title: '글로벌 교류',
     body: 'Global Dharma Forum과 해외 지부, 네팔·태국·미얀마 등 불교 국가와의 MOU·문화 교류를 확대합니다.',
-    img: '국제교류 / 포럼',
+    imageId: 'initiative.global',
   },
   {
     tag: '미디어',
     title: '디지털 포교',
     body: '공식 웹·유튜브·SNS와 DBOA Dharma Channel로, 현대인에게 다가가는 불교 콘텐츠를 만듭니다.',
-    img: '디지털 미디어 / 방송',
+    imageId: 'initiative.media',
   },
 ];
 
 export const DBOA_STATS: Array<{ value: string; label: string }> = [
   { value: '1984', label: '설립' },
-  { value: '230+', label: '회원 종단' },
+  { value: SITE_FACTS.memberOrgStat, label: '등록 회원단체' },
   { value: '5', label: '대전략 추진' },
   { value: 'MOU', label: '국제 문화교류' },
   { value: 'SBC', label: '방송·언론 네트워크' },
@@ -172,30 +175,30 @@ export const DBOA_ROADMAP: Array<{ year: string; label: string }> = [
   { year: '2029–2030', label: '국가공인 불교연합체 · DBOA 회관 건립 추진' },
 ];
 
-export const DBOA_HISTORY_HIGHLIGHTS: Array<{ tag: string; title: string; body: string; img: string }> = [
+export const DBOA_HISTORY_HIGHLIGHTS: Array<{ tag: string; title: string; body: string; imageId: SiteImageId }> = [
   {
     tag: '1987',
     title: '세계불교도대회',
     body: '제18차 세계불교도대회 개최를 계기로 연합활동의 구심점이 되었습니다.',
-    img: '세계불교도대회',
+    imageId: 'history.congress',
   },
   {
     tag: '1994',
     title: '종단 총연합',
     body: '33개 종단 대표 3천여 명이 모여 대한불교종단총연합회로 개칭, 국태민안·국운융창 대법회를 정례화했습니다.',
-    img: '종단 연합 개칭',
+    imageId: 'history.unification',
   },
   {
     tag: '2012',
     title: '사단법인 등록',
     body: '문화체육관광부 인가(민법 제32조)를 받아 비영리 사단법인으로 등록되었습니다.',
-    img: '법인 등록',
+    imageId: 'history.legal',
   },
   {
-    tag: '2025~',
-    title: '글로벌 플랫폼',
-    body: '공신력 강화·문화 포교·국제교류·디지털 홍보를 아우르는 5개년 로드맵을 추진합니다.',
-    img: '미래 비전',
+    tag: '2025',
+    title: '법인 임원 개편',
+    body: '2025년 5월 사원총회에서 권대희 이사장이 취임하였으며, 공신력 강화·문화 포교·국제교류를 아우르는 5개년 로드맵을 이어갑니다.',
+    imageId: 'history.future',
   },
 ];
 
@@ -244,11 +247,21 @@ export const DBOA_RETREAT_PROGRAMS: Array<{ title: string; body: string }> = [
   { title: '자연치유 수행', body: '강원연수원 등 자연 속 수행 공간 활용' },
 ];
 
+export const DBOA_MEMBERSHIP_JOIN = {
+  title: '회원 종단 가입·협찬 안내',
+  lead: '회원 종단 가입은 입회신청서 작성 후 회비(협찬·자율보시금) 납부 절차로 진행됩니다. 상세 안내는 사무국에서 받을 수 있습니다.',
+  steps: [
+    '입회신청서(소정 양식) 작성',
+    '회비 납부 — 협찬 및 자율보시금으로 운영',
+    '사무국 문의 및 등록 확인',
+  ],
+} as const;
+
 export const DBOA_JOIN_ROWS: Array<{ n: string; title: string; meta: string; label: string; href?: string }> = [
   { n: '01', title: '연합회 소개 문의', meta: '설립 취지 · 비전 · 조직', label: '문의' },
   { n: '02', title: '회원 종단 협력', meta: '교류 · 공동 의제 · 대법회', label: '안내' },
   { n: '03', title: '문화·포교 사업', meta: '문화주간 · 예술상 · 명상대회', label: '제안' },
-  { n: '04', title: '후원과 협찬', meta: '후원회 · 공모사업 · 문화상품', label: '보기', href: '#support' },
+  { n: '04', title: '후원과 협찬', meta: '후원회 · 공모사업 · 문화상품', label: '보기', href: '/support' },
   { n: '05', title: '국제교류 문의', meta: 'Global Dharma Forum · MOU', label: '문의' },
   { n: '06', title: '언론·홍보', meta: 'SBC · 불교일보 · 보도자료', label: '연락' },
   { n: '07', title: '중부본회 사무국', meta: DBOA_ORG.hq, label: '연락' },
@@ -256,7 +269,7 @@ export const DBOA_JOIN_ROWS: Array<{ n: string; title: string; meta: string; lab
 
 export const DBOA_FOOTER = {
   address: '경기도 안성시 일죽면 주래본죽로 315-17 (중부본회)',
-  phone: '사무국 연락처는 공식 안내를 참고해 주세요',
+  phone: `${SITE_FACTS.phones.office} (${SITE_FACTS.phoneLabels.office}) · ${SITE_FACTS.phones.secretary} (${SITE_FACTS.phoneLabels.secretary})`,
   email: 'info@dboa.or.kr',
   registration: '비영리 사단법인 (문화체육관광부 소관)',
 } as const;

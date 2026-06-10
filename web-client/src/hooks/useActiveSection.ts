@@ -54,8 +54,12 @@ export function useActiveSection(count: number): number {
       obs.observe(layoutCover);
     }
 
-    // scene tracks
-    document.querySelectorAll<HTMLElement>('main.stage .scene-track[data-section-index]').forEach((el) => {
+    // scene tracks + 모바일 단순 스크롤 섹션
+    document
+      .querySelectorAll<HTMLElement>(
+        'main.stage .scene-track[data-section-index], main.stage .simple-section[data-section-index]',
+      )
+      .forEach((el) => {
       const idx = Number(el.dataset.sectionIndex ?? NaN);
       if (!Number.isFinite(idx)) return;
       candidates.set(el, idx);

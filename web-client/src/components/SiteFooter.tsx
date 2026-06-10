@@ -17,14 +17,12 @@ export function SiteFooter() {
 
       <div className="site-footer-info">
         <div>
-          <span className="mono">Office</span>
           <p>{DBOA_FOOTER.address}</p>
           <p>
             {DBOA_FOOTER.phone} · 이메일 {DBOA_FOOTER.email}
           </p>
         </div>
         <div>
-          <span className="mono">Registration</span>
           <p>{DBOA_FOOTER.registration}</p>
           <p>
             설립 {DBOA_ORG.founded}년 · {DBOA_ORG.legalStatus} · Copyright {new Date().getFullYear()}{' '}

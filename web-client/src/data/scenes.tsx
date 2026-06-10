@@ -1,5 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Placeholder, TiltCard } from '../components/Primitives';
+import { useNavigate } from 'react-router-dom';
+import { ImageSlot } from '../components/ImageSlot';
+import { TiltCard } from '../components/Primitives';
+import { useSimpleScrollLayout } from '../context/ScrollLayoutContext';
+import type { SiteImageId } from './site-images';
 import { galleryTrackTransform, useGalleryStep } from '../hooks/useGalleryStep';
 import { useScrollProgressForElement } from '../hooks/useScrollProgress';
 import {
@@ -58,7 +62,7 @@ function CoverScene() {
       </div>
       <div className="hero-visual">
         <TiltCard className="hero-visual-card">
-          <Placeholder label="세계불교도대회 · 종단 연합" style={{ height: '100%' }} />
+          <ImageSlot id="hero.cover" style={{ height: '100%', width: '100%', objectFit: 'cover' }} />
         </TiltCard>
       </div>
       <div className="hero-foot">
@@ -75,7 +79,7 @@ function HistoryScene() {
       <div className="left">
         <span className="mono">{DBOA_ORG.abbr} · {DBOA_ORG.founded}</span>
         <TiltCard className="feature-image">
-          <Placeholder label="창건 도량 / 산문과 석등" style={{ height: '100%' }} />
+          <ImageSlot id="history.temple" style={{ height: '100%', width: '100%', objectFit: 'cover' }} />
         </TiltCard>
       </div>
       <div className="right split-copy">
@@ -99,8 +103,39 @@ function HistoryScene() {
   );
 }
 
+function StackCardsSceneSimple() {
+  const layers = DBOA_CORE_VALUES;
+  return (
+    <div className="simple-stack-scene">
+      <header className="section-head section-head--wide">
+        <span className="mono">핵심 가치</span>
+        <h2 className="section-title">연합회가 지향하는 가치</h2>
+      </header>
+      <div className="simple-card-stack">
+        {layers.map((layer) => (
+          <article key={layer.title} className="show-card show-card--static">
+            <div className="show-card-grid">
+              <ImageSlot id={layer.imageId} className="show-card-img" />
+              <div className="show-card-body">
+                <span className="mono" style={{ color: 'var(--accent)' }}>{layer.kicker}</span>
+                <h3>{layer.title}</h3>
+                <span className="mono" style={{ color: 'var(--ink-3)' }}>{layer.meta}</span>
+                <p>{layer.body}</p>
+                <div className="show-card-stat">
+                  <span className="n">{layer.stat}</span>
+                  <span className="lbl">{layer.statLabel}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** 설립 취지와 주요 역할 사이 — 전폭 카드 4장이 아래에서 올라오며 이전 카드 위에 겹침 */
-function StackCardsScene() {
+function StackCardsSceneInteractive() {
   const layers = DBOA_CORE_VALUES;
   const { setSceneRootRef, progress, trackEl } = useTrackProgress();
   const [stackRootEl, setStackRootEl] = useState<HTMLDivElement | null>(null);
@@ -184,7 +219,7 @@ function StackCardsScene() {
               }}
             >
               <div className="show-card-grid">
-                <Placeholder label={layer.img} className="show-card-img" />
+                <ImageSlot id={layer.imageId} className="show-card-img" />
                 <div className="show-card-body">
                   <span className="mono" style={{ color: 'var(--accent)' }}>{layer.kicker}</span>
                   <h3>{layer.title}</h3>
@@ -212,6 +247,11 @@ function StackCardsScene() {
   );
 }
 
+function StackCardsScene() {
+  const simpleScroll = useSimpleScrollLayout();
+  return simpleScroll ? <StackCardsSceneSimple /> : <StackCardsSceneInteractive />;
+}
+
 function PracticeScene() {
   const cards = DBOA_STRATEGIC_INITIATIVES;
 
@@ -223,8 +263,8 @@ function PracticeScene() {
       </header>
       {cards.map((card) => (
         <TiltCard key={card.tag} max={5}>
-          <article className="card" style={{ height: '100%' }}>
-            <Placeholder label={card.img} />
+          <article className="card">
+            <ImageSlot id={card.imageId} />
             <span className="mono">{card.tag}</span>
             <h3>{card.title}</h3>
             <p>{card.body}</p>
@@ -246,7 +286,7 @@ function TeachingScene() {
           <em>{DBOA_SECTION_COPY.vision.titleEm}</em>
         </h2>
       </div>
-      <Placeholder label="한국불교 문화 교류와 공동 법회" className="b-img" />
+      <ImageSlot id="vision.exchange" className="b-img" />
       <div className="b-quote">
         <span className="mono b-quote-label">공동 메시지</span>
         <q>{DBOA_SECTION_COPY.vision.quote}</q>
@@ -263,7 +303,7 @@ function TeachingScene() {
           <span className="mono">연대</span>
           <p className="b-mini-quote">{DBOA_SECTION_COPY.vision.aside}</p>
         </div>
-        <div className="ph-bg" />
+        <ImageSlot id="vision.mini" className="b-mini-bg" />
       </div>
     </div>
   );
@@ -295,7 +335,7 @@ function WelfareScene() {
   return (
     <div className="quote-grid">
       <TiltCard className="quote-visual" max={6}>
-        <Placeholder label="사회 공헌 / 자비와 평화 캠페인" className="quote-image" />
+        <ImageSlot id="welfare.campaign" className="quote-image" />
       </TiltCard>
       <div className="quote-copy">
         <span className="mono quote-label">{DBOA_SECTION_COPY.welfare.label}</span>
@@ -316,12 +356,40 @@ function WelfareScene() {
   );
 }
 
-function HeritageScene() {
-  const cards = [
-    { tag: '문화', title: '불교문화주간', body: '불교문화주간·불교예술상·찬불가 대회 등 대중 문화 행사를 정례화합니다.', img: '불교문화주간' },
-    { tag: '명상', title: '청년명상대회', body: '청년·시민을 위한 명상대회와 웰니스 프로그램을 운영합니다.', img: '명상대회' },
-    { tag: '아카이브', title: '사찰문화 아카이브', body: '사찰·법문·전통문화 기록 및 디지털화 사업을 추진합니다.', img: '문화 아카이브' },
-  ];
+const HERITAGE_CARDS: Array<{ tag: string; title: string; body: string; imageId: SiteImageId }> = [
+  { tag: '문화', title: '불교문화주간', body: '불교문화주간·불교예술상·찬불가 대회 등 대중 문화 행사를 정례화합니다.', imageId: 'culture.week' },
+  { tag: '명상', title: '청년명상대회', body: '청년·시민을 위한 명상대회와 웰니스 프로그램을 운영합니다.', imageId: 'culture.meditation' },
+  { tag: '아카이브', title: '사찰문화 아카이브', body: '사찰·법문·전통문화 기록 및 디지털화 사업을 추진합니다.', imageId: 'culture.archive' },
+];
+
+function HeritageSceneSimple() {
+  return (
+    <div className="heritage-scene heritage-scene--simple">
+      <header className="section-head">
+        <span className="mono">{DBOA_SECTION_COPY.culture.label}</span>
+        <h2 className="section-title">
+          {DBOA_SECTION_COPY.culture.title}{' '}
+          <em>{DBOA_SECTION_COPY.culture.titleEm}</em>
+        </h2>
+      </header>
+      <div className="simple-card-list">
+        {HERITAGE_CARDS.map((card) => (
+          <article key={card.tag} className="gal-card gal-card--static">
+            <ImageSlot id={card.imageId} style={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover' }} />
+            <div className="gal-meta">
+              <span className="mono">{card.tag}</span>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HeritageSceneInteractive() {
+  const cards = HERITAGE_CARDS;
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stepPx = useGalleryStep(viewportRef);
   const { setSceneRootRef, progress, trackEl } = useTrackProgress();
@@ -380,7 +448,7 @@ function HeritageScene() {
                 style={{ opacity: Math.max(0.45, 1 - dist * 0.5), transform: `scale(${cardScale})` }}
                 onClick={() => goTo(index)}
               >
-                <Placeholder label={card.img} style={{ flex: 1, minHeight: 0 }} />
+                <ImageSlot id={card.imageId} style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover' }} />
                 <div className="gal-meta">
                   <span className="mono">{card.tag}</span>
                   <h3 style={{ fontFamily: 'Fraunces, serif', fontWeight: 400, fontSize: 28, lineHeight: 1.15, marginTop: 10 }}>{card.title}</h3>
@@ -405,13 +473,61 @@ function HeritageScene() {
   );
 }
 
-function PilgrimageScene() {
+function HeritageScene() {
+  const simpleScroll = useSimpleScrollLayout();
+  return simpleScroll ? <HeritageSceneSimple /> : <HeritageSceneInteractive />;
+}
+
+function PilgrimageSceneSimple() {
   const temples = DBOA_HISTORY_HIGHLIGHTS.map((h, i) => ({
     kicker: h.tag,
     title: h.title,
     meta: 'DBOA History',
     body: h.body,
-    img: h.img,
+    imageId: h.imageId,
+    stat: String(i + 1).padStart(2, '0'),
+    statLabel: h.tag,
+  }));
+
+  return (
+    <div className="pilgrimage-scene pilgrimage-scene--simple">
+      <header className="section-head">
+        <span className="mono">{DBOA_SECTION_COPY.network.label}</span>
+        <h2 className="section-title">
+          {DBOA_SECTION_COPY.network.title}{' '}
+          <em>{DBOA_SECTION_COPY.network.titleEm}</em>
+        </h2>
+      </header>
+      <div className="simple-card-stack">
+        {temples.map((temple) => (
+          <article key={temple.title} className="show-card show-card--static">
+            <div className="show-card-grid">
+              <ImageSlot id={temple.imageId} className="show-card-img" />
+              <div className="show-card-body">
+                <span className="mono" style={{ color: 'var(--accent)' }}>{temple.kicker}</span>
+                <h3>{temple.title}</h3>
+                <span className="mono" style={{ color: 'var(--ink-3)' }}>{temple.meta}</span>
+                <p>{temple.body}</p>
+                <div className="show-card-stat">
+                  <span className="n">{temple.stat}</span>
+                  <span className="lbl">{temple.statLabel}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PilgrimageSceneInteractive() {
+  const temples = DBOA_HISTORY_HIGHLIGHTS.map((h, i) => ({
+    kicker: h.tag,
+    title: h.title,
+    meta: 'DBOA History',
+    body: h.body,
+    imageId: h.imageId,
     stat: String(i + 1).padStart(2, '0'),
     statLabel: h.tag,
   }));
@@ -481,7 +597,7 @@ function PilgrimageScene() {
               }}
             >
               <div className="show-card-grid">
-                <Placeholder label={temple.img} className="show-card-img" />
+                <ImageSlot id={temple.imageId} className="show-card-img" />
                 <div className="show-card-body">
                   <span className="mono" style={{ color: 'var(--accent)' }}>{temple.kicker}</span>
                   <h3>{temple.title}</h3>
@@ -509,8 +625,19 @@ function PilgrimageScene() {
   );
 }
 
+function PilgrimageScene() {
+  const simpleScroll = useSimpleScrollLayout();
+  return simpleScroll ? <PilgrimageSceneSimple /> : <PilgrimageSceneInteractive />;
+}
+
 function JoinScene() {
+  const navigate = useNavigate();
   const rows = DBOA_JOIN_ROWS;
+  const simpleScroll = useSimpleScrollLayout();
+
+  const goHref = (href: string) => {
+    navigate(href.startsWith('/') ? href : `/${href.replace(/^#/, '')}`);
+  };
 
   return (
     <div className="join-scene">
@@ -524,7 +651,7 @@ function JoinScene() {
           <p className="section-lead">{DBOA_SECTION_COPY.contact.tagline}</p>
         </div>
       </header>
-      <div className="index-list" style={{ flex: 1, overflow: 'hidden' }}>
+      <div className="index-list" style={{ flex: simpleScroll ? undefined : 1, overflow: simpleScroll ? 'visible' : 'hidden' }}>
         {rows.map((row) => (
           <div
             className="index-row"
@@ -532,12 +659,12 @@ function JoinScene() {
             role={row.href ? 'link' : undefined}
             tabIndex={row.href ? 0 : undefined}
             onClick={() => {
-              if (row.href) window.location.hash = row.href.replace('#', '');
+              if (row.href) goHref(row.href);
             }}
             onKeyDown={(event) => {
               if (row.href && (event.key === 'Enter' || event.key === ' ')) {
                 event.preventDefault();
-                window.location.hash = row.href.replace('#', '');
+                goHref(row.href);
               }
             }}
           >

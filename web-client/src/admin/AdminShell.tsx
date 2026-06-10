@@ -1,95 +1,112 @@
 import { useEffect, useState } from 'react';
 import type { ConceptNavId } from '../data/concept';
+import { cmsStore } from '../cms/hooks';
 import { clearSession, getJson, isAdminRole, isLoggedIn, readAuthRole } from '../lib/auth';
+import { BoardAdminPage } from './pages/BoardAdminPage';
+import { InstitutionsAdminPage } from './pages/InstitutionsAdminPage';
+import { PressAdminPage } from './pages/PressAdminPage';
+import { MembersAdminPage } from './pages/MembersAdminPage';
+import { DashboardPage, DonationsPage, InquiriesPage, UsersPage, type AdminOverviewPayload } from './pages/OpsAdminPages';
+import { SiteImagesAdminPage } from './pages/SiteImagesAdminPage';
+import { TrainingAdminPage } from './pages/TrainingAdminPage';
 import './admin-shell.css';
 
-export type AdminTab = 'dashboard' | 'users' | 'inquiries' | 'donations';
+export type AdminTab =
+  | 'dashboard'
+  | 'press'
+  | 'news'
+  | 'administration'
+  | 'members'
+  | 'institutions'
+  | 'training'
+  | 'images'
+  | 'users'
+  | 'inquiries'
+  | 'donations';
 
-export function parseAdminTab(route: string): AdminTab {
-  if (!route.startsWith('admin')) return 'dashboard';
-  if (route === 'admin' || route === 'admin/') return 'dashboard';
-  const rest = route.startsWith('admin/') ? route.slice('admin/'.length) : '';
-  if (rest === 'users') return 'users';
-  if (rest === 'inquiries') return 'inquiries';
-  if (rest === 'donations') return 'donations';
+const TAB_PATHS: Record<AdminTab, string> = {
+  dashboard: '/admin',
+  press: '/admin/press',
+  news: '/admin/news',
+  administration: '/admin/administration',
+  members: '/admin/members',
+  institutions: '/admin/institutions',
+  training: '/admin/training',
+  images: '/admin/images',
+  users: '/admin/users',
+  inquiries: '/admin/inquiries',
+  donations: '/admin/donations',
+};
+
+const PATH_TABS = Object.fromEntries(
+  Object.entries(TAB_PATHS).map(([tab, path]) => [path.replace(/\/$/, '') || '/admin', tab]),
+) as Record<string, AdminTab>;
+
+export function parseAdminTab(pathname: string): AdminTab {
+  const normalized = pathname.replace(/\/$/, '') || '/';
+  if (normalized === '/admin' || normalized.startsWith('/admin/')) {
+    return PATH_TABS[normalized] ?? 'dashboard';
+  }
   return 'dashboard';
 }
 
-function hashForTab(tab: AdminTab): string {
-  switch (tab) {
-    case 'dashboard':
-      return 'admin';
-    case 'users':
-      return 'admin/users';
-    case 'inquiries':
-      return 'admin/inquiries';
-    case 'donations':
-      return 'admin/donations';
-    default:
-      return 'admin';
-  }
-}
+type NavItem = { tab: AdminTab; label: string };
+type NavGroup = { title: string; items: NavItem[] };
 
-type UserProfileRow = {
-  id: string;
-  email: string;
-  displayName: string | null;
-  role: string;
-  createdAt: string;
-};
-
-type InquiryRow = {
-  id: string;
-  userId: string | null;
-  name: string | null;
-  phone: string | null;
-  email: string | null;
-  subject: string;
-  message: string;
-  createdAt: string;
-};
-
-type DonationRow = {
-  id: string;
-  userId: string | null;
-  amount: number;
-  currency: string;
-  method: string | null;
-  note: string | null;
-  createdAt: string;
-};
-
-type AdminOverviewPayload = {
-  userProfiles: UserProfileRow[];
-  inquiries: InquiryRow[];
-  donations: DonationRow[];
-};
-
-function formatWhen(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' });
-  } catch {
-    return iso;
-  }
-}
-
-function clip(s: string, max: number): string {
-  if (s.length <= max) return s;
-  return `${s.slice(0, max)}…`;
-}
+const NAV_GROUPS: NavGroup[] = [
+  {
+    title: '운영',
+    items: [
+      { tab: 'dashboard', label: '대시보드' },
+      { tab: 'users', label: '사용자' },
+      { tab: 'inquiries', label: '민원' },
+      { tab: 'donations', label: '후원' },
+    ],
+  },
+  {
+    title: '콘텐츠',
+    items: [
+      { tab: 'press', label: '보도자료' },
+      { tab: 'news', label: '공지사항' },
+      { tab: 'administration', label: '종무 행정' },
+    ],
+  },
+  {
+    title: '조직',
+    items: [
+      { tab: 'members', label: '회원단체' },
+      { tab: 'institutions', label: '부설기관' },
+    ],
+  },
+  {
+    title: '사이트',
+    items: [
+      { tab: 'training', label: '교육·수련' },
+      { tab: 'images', label: '사이트 이미지' },
+    ],
+  },
+];
 
 export function AdminShell({
-  route,
+  pathname,
   onNavigate,
+  onAdminNavigate,
 }: {
-  route: string;
+  pathname: string;
   onNavigate: (page: ConceptNavId) => void;
+  onAdminNavigate: (path: string) => void;
 }) {
-  const tab = parseAdminTab(route);
+  const tab = parseAdminTab(pathname);
   const [denied] = useState(() => !isAdminRole(readAuthRole()));
   const [loading, setLoading] = useState(!denied);
   const [data, setData] = useState<AdminOverviewPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [, setCmsTick] = useState(0);
+
+  useEffect(() => {
+    cmsStore.getSnapshot();
+    return cmsStore.subscribe(() => setCmsTick((n) => n + 1));
+  }, []);
 
   useEffect(() => {
     if (denied) {
@@ -102,7 +119,10 @@ export function AdminShell({
         const payload = await getJson<AdminOverviewPayload>('/api/admin/overview');
         if (!cancelled) setData(payload);
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : '데이터를 불러오지 못했습니다.');
+        if (!cancelled) {
+          setData({ userProfiles: [], inquiries: [], donations: [] });
+          setError(e instanceof Error ? e.message : '서버 데이터를 불러오지 못했습니다. CMS 메뉴는 계속 사용할 수 있습니다.');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -113,7 +133,7 @@ export function AdminShell({
   }, [denied, onNavigate]);
 
   const goTab = (next: AdminTab) => {
-    window.location.hash = hashForTab(next);
+    onAdminNavigate(TAB_PATHS[next]);
   };
 
   const goLogin = () => {
@@ -129,34 +149,26 @@ export function AdminShell({
     );
   }
 
-  const counts = data
-    ? {
-        users: data.userProfiles.length,
-        inquiries: data.inquiries.length,
-        donations: data.donations.length,
-      }
-    : null;
+  const opsData = data ?? { userProfiles: [], inquiries: [], donations: [] };
+  const needsOps = tab === 'dashboard' || tab === 'users' || tab === 'inquiries' || tab === 'donations';
 
   return (
     <div className="admin-root">
       <aside className="admin-sidebar" aria-label="관리자 메뉴">
         <div className="admin-sidebar-brand">
-          <span className="ad-mono">console</span>
-          <strong>운영</strong>
+          <strong>관리자</strong>
         </div>
         <nav className="admin-nav">
-          <button type="button" data-active={tab === 'dashboard' ? '1' : '0'} onClick={() => goTab('dashboard')}>
-            대시보드
-          </button>
-          <button type="button" data-active={tab === 'users' ? '1' : '0'} onClick={() => goTab('users')}>
-            사용자
-          </button>
-          <button type="button" data-active={tab === 'inquiries' ? '1' : '0'} onClick={() => goTab('inquiries')}>
-            민원
-          </button>
-          <button type="button" data-active={tab === 'donations' ? '1' : '0'} onClick={() => goTab('donations')}>
-            후원
-          </button>
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className="admin-nav-group">
+              <span className="admin-nav-label">{group.title}</span>
+              {group.items.map((item) => (
+                <button key={item.tab} type="button" data-active={tab === item.tab ? '1' : '0'} onClick={() => goTab(item.tab)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ))}
         </nav>
         <div className="admin-sidebar-foot">
           <button type="button" onClick={() => onNavigate('intro')}>
@@ -165,174 +177,31 @@ export function AdminShell({
           <button type="button" onClick={goLogin}>
             로그아웃
           </button>
+          <button type="button" className="ad-reset-btn" onClick={() => cmsStore.resetSnapshot()}>
+            CMS 초기화
+          </button>
         </div>
       </aside>
 
       <main className="admin-main">
-        {loading ? <p className="ad-loading">데이터 불러오는 중…</p> : null}
+        {loading && needsOps ? <p className="ad-loading">서버 데이터 불러오는 중…</p> : null}
         {error ? (
-          <div className="ad-error" role="alert">
+          <div className="ad-warn" role="status">
             {error}
-            <div>
-              <button type="button" onClick={goLogin}>
-                다시 로그인
-              </button>
-            </div>
           </div>
         ) : null}
 
-        {data && !loading ? (
-          <>
-            {tab === 'dashboard' ? (
-              <>
-                <h1>대시보드</h1>
-                <p className="ad-lead">최근 데이터 요약입니다. 각 메뉴에서 상세 목록을 확인하세요.</p>
-                <div className="ad-cards">
-                  <div className="ad-card">
-                    <div className="ad-label">사용자</div>
-                    <div className="ad-value">{counts!.users}</div>
-                  </div>
-                  <div className="ad-card">
-                    <div className="ad-label">민원</div>
-                    <div className="ad-value">{counts!.inquiries}</div>
-                  </div>
-                  <div className="ad-card">
-                    <div className="ad-label">후원 건수</div>
-                    <div className="ad-value">{counts!.donations}</div>
-                  </div>
-                </div>
-              </>
-            ) : null}
-
-            {tab === 'users' ? (
-              <>
-                <h1>사용자</h1>
-                <p className="ad-lead">앱 DB에 저장된 프로필(최대 200건, 최신순).</p>
-                <section className="ad-panel">
-                  <div className="ad-panel-head">목록 ({data.userProfiles.length})</div>
-                  <div className="ad-table-wrap">
-                    <table className="ad-table">
-                      <thead>
-                        <tr>
-                          <th>이메일</th>
-                          <th>표시 이름</th>
-                          <th>역할</th>
-                          <th>가입일</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.userProfiles.length === 0 ? (
-                          <tr>
-                            <td colSpan={4} className="ad-empty">
-                              데이터 없음
-                            </td>
-                          </tr>
-                        ) : (
-                          data.userProfiles.map((u) => (
-                            <tr key={u.id}>
-                              <td className="ad-mono">{u.email}</td>
-                              <td>{u.displayName ?? '—'}</td>
-                              <td>{u.role}</td>
-                              <td>{formatWhen(u.createdAt)}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </>
-            ) : null}
-
-            {tab === 'inquiries' ? (
-              <>
-                <h1>민원</h1>
-                <p className="ad-lead">접수 내역(최대 200건, 최신순).</p>
-                <section className="ad-panel">
-                  <div className="ad-panel-head">목록 ({data.inquiries.length})</div>
-                  <div className="ad-table-wrap">
-                    <table className="ad-table">
-                      <thead>
-                        <tr>
-                          <th>일시</th>
-                          <th>제목</th>
-                          <th>문의자</th>
-                          <th>연락</th>
-                          <th>내용</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.inquiries.length === 0 ? (
-                          <tr>
-                            <td colSpan={5} className="ad-empty">
-                              데이터 없음
-                            </td>
-                          </tr>
-                        ) : (
-                          data.inquiries.map((q) => (
-                            <tr key={q.id}>
-                              <td>{formatWhen(q.createdAt)}</td>
-                              <td>{q.subject}</td>
-                              <td>{q.name ?? '—'}</td>
-                              <td className="ad-mono ad-clip">{[q.email, q.phone].filter(Boolean).join(' · ') || '—'}</td>
-                              <td className="ad-clip" title={q.message}>
-                                {clip(q.message, 120)}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </>
-            ) : null}
-
-            {tab === 'donations' ? (
-              <>
-                <h1>후원</h1>
-                <p className="ad-lead">기록(최대 200건, 최신순).</p>
-                <section className="ad-panel">
-                  <div className="ad-panel-head">목록 ({data.donations.length})</div>
-                  <div className="ad-table-wrap">
-                    <table className="ad-table">
-                      <thead>
-                        <tr>
-                          <th>일시</th>
-                          <th>금액</th>
-                          <th>통화</th>
-                          <th>수단</th>
-                          <th>비고</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.donations.length === 0 ? (
-                          <tr>
-                            <td colSpan={5} className="ad-empty">
-                              데이터 없음
-                            </td>
-                          </tr>
-                        ) : (
-                          data.donations.map((d) => (
-                            <tr key={d.id}>
-                              <td>{formatWhen(d.createdAt)}</td>
-                              <td>{d.amount.toLocaleString('ko-KR')}</td>
-                              <td>{d.currency}</td>
-                              <td>{d.method ?? '—'}</td>
-                              <td className="ad-clip" title={d.note ?? ''}>
-                                {d.note ? clip(d.note, 80) : '—'}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </>
-            ) : null}
-          </>
-        ) : null}
+        {tab === 'dashboard' ? <DashboardPage data={opsData} /> : null}
+        {tab === 'users' ? <UsersPage data={opsData} /> : null}
+        {tab === 'inquiries' ? <InquiriesPage data={opsData} /> : null}
+        {tab === 'donations' ? <DonationsPage data={opsData} /> : null}
+        {tab === 'press' ? <PressAdminPage /> : null}
+        {tab === 'news' ? <BoardAdminPage kind="news" /> : null}
+        {tab === 'administration' ? <BoardAdminPage kind="administration" /> : null}
+        {tab === 'members' ? <MembersAdminPage /> : null}
+        {tab === 'institutions' ? <InstitutionsAdminPage /> : null}
+        {tab === 'training' ? <TrainingAdminPage /> : null}
+        {tab === 'images' ? <SiteImagesAdminPage /> : null}
       </main>
     </div>
   );

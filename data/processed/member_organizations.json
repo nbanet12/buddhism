@@ -1,0 +1,1847 @@
+{
+  "source": "web-client/src/data/org_list.md",
+  "parsed_at": "2026-06-10T13:24:40.484012+09:00",
+  "count": 184,
+  "items": [
+    {
+      "org_no": 1,
+      "name": "(사)대한불교종단총연합회",
+      "branch": "서울",
+      "address": "서울 은평구 녹번동 89-13",
+      "dharma_name": "의륜,의완",
+      "legal_name": "서주범",
+      "representative": "서주범",
+      "title": "이사장"
+    },
+    {
+      "org_no": 2,
+      "name": "(사)대한불교원각조계종",
+      "branch": "경기",
+      "address": "경기 하남시 감이동 372-8",
+      "dharma_name": "청운",
+      "legal_name": "박청운",
+      "representative": "박청운",
+      "title": "종정"
+    },
+    {
+      "org_no": 3,
+      "name": "한국불교대불종",
+      "branch": "충남",
+      "address": "충남 아산시 송악면 송학리 109-1",
+      "dharma_name": "만주",
+      "legal_name": "조성수",
+      "representative": "조성수",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 4,
+      "name": "(재)한국근본불교조계종",
+      "branch": "강원",
+      "address": "걍원도 양양군 서면 논화리 산100번지",
+      "dharma_name": "의륜",
+      "legal_name": "서주범",
+      "representative": "서주범",
+      "title": "종정"
+    },
+    {
+      "org_no": 5,
+      "name": "대한불교조계선종",
+      "branch": "경기",
+      "address": "경기도 양평군 서종면 서후2리 산223-9",
+      "dharma_name": "관연",
+      "legal_name": "이용호",
+      "representative": "이용호",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 6,
+      "name": "생활불교조계종",
+      "branch": "충남",
+      "address": "충남 공주시 유구읍 문금2리 554",
+      "dharma_name": "다정",
+      "legal_name": "이봉연",
+      "representative": "이봉연",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 7,
+      "name": "대한불교법흥종",
+      "branch": "충남",
+      "address": "충남 공주시 유구읍 우와시길 20",
+      "dharma_name": "만득,무학",
+      "legal_name": "이성철",
+      "representative": "이성철",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 8,
+      "name": "(사)한국불교자비종",
+      "branch": "충남",
+      "address": "충남 천안시 동남구 성남면 화성리",
+      "dharma_name": "해관",
+      "legal_name": "전충렬",
+      "representative": "전충렬",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 9,
+      "name": "대한불교해동달마종",
+      "branch": "충남",
+      "address": "충남 보령시 응천읍 죽청리 44번지",
+      "dharma_name": "죽암",
+      "legal_name": "김진철",
+      "representative": "김진철",
+      "title": "종정"
+    },
+    {
+      "org_no": 10,
+      "name": "조선불교대선종",
+      "branch": "충남",
+      "address": "충남 천안시 서북구 성거읍 168",
+      "dharma_name": null,
+      "legal_name": "문순길",
+      "representative": "문순길",
+      "title": "종정"
+    },
+    {
+      "org_no": 11,
+      "name": "한국전통불교조계종",
+      "branch": "경기",
+      "address": "경기도 안성시 금광면 한운리 573-1",
+      "dharma_name": "태암",
+      "legal_name": "함명호",
+      "representative": "함명호",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 12,
+      "name": "대승불교조계종",
+      "branch": "충북",
+      "address": "충북 음성군 음성읍 초천4리 산181",
+      "dharma_name": null,
+      "legal_name": "장무송",
+      "representative": "장무송",
+      "title": "대표"
+    },
+    {
+      "org_no": 13,
+      "name": "한국불교화합조계종",
+      "branch": "충북",
+      "address": "충북 충주시 엄정면 목계리 산4-1",
+      "dharma_name": null,
+      "legal_name": "이해룡",
+      "representative": "이해룡",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 14,
+      "name": "한국불교근본해동종",
+      "branch": "충북",
+      "address": "충북 충주시 산척면 영덕리 용암 1534-1",
+      "dharma_name": "정일",
+      "legal_name": "신성범",
+      "representative": "신성범",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 15,
+      "name": "한국불교일광종",
+      "branch": "충북",
+      "address": "충북 충주시 산척면 명서리 산500",
+      "dharma_name": "혜우",
+      "legal_name": "원종택",
+      "representative": "원종택",
+      "title": "종정"
+    },
+    {
+      "org_no": 16,
+      "name": "(사)한국불교조계종",
+      "branch": "충북",
+      "address": "충북 제천시 하소동 259-1",
+      "dharma_name": "정암",
+      "legal_name": "박우열",
+      "representative": "박우열",
+      "title": "종정"
+    },
+    {
+      "org_no": 17,
+      "name": "한국불교금강종",
+      "branch": "충북",
+      "address": "충북 청원군 내수읍 내수리 3구 189-21",
+      "dharma_name": null,
+      "legal_name": "류영열",
+      "representative": "류영열",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 18,
+      "name": "한국불교미륵선종",
+      "branch": "충북",
+      "address": "충북 청원군 가덕면 인차리 176",
+      "dharma_name": "혜일",
+      "legal_name": "윤중희",
+      "representative": "윤중희",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 19,
+      "name": "(사)교단 용화불교",
+      "branch": "충북",
+      "address": "충북 청주시 상당구 명암동 산49-1",
+      "dharma_name": "천강",
+      "legal_name": "김범열",
+      "representative": "김범열",
+      "title": "교령"
+    },
+    {
+      "org_no": 20,
+      "name": "현대불교조계종",
+      "branch": "서울",
+      "address": "서울 관악구 신림1동 1577-12",
+      "dharma_name": "만공",
+      "legal_name": "김연수",
+      "representative": "김연수",
+      "title": "종정"
+    },
+    {
+      "org_no": 21,
+      "name": "(사)대한불교선각종",
+      "branch": "전남",
+      "address": "전남 강진군 옴천면 개사리 391",
+      "dharma_name": "정암",
+      "legal_name": "마승이",
+      "representative": "마승이",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 22,
+      "name": "(사)민족불교조계종",
+      "branch": "전북",
+      "address": "전북 익산시 금마면 동고도리 474-1",
+      "dharma_name": null,
+      "legal_name": "정가우",
+      "representative": "정가우",
+      "title": "종정"
+    },
+    {
+      "org_no": 23,
+      "name": "임제불교조계종",
+      "branch": "전남",
+      "address": "전남 여수시 돌산읍 우두리 1033-4",
+      "dharma_name": "지암",
+      "legal_name": "김영흥",
+      "representative": "김영흥",
+      "title": "종정"
+    },
+    {
+      "org_no": 24,
+      "name": "국제불교조계종",
+      "branch": "경기",
+      "address": "용인시 처인구 원삼면 죽능리 294-9",
+      "dharma_name": null,
+      "legal_name": "유일수",
+      "representative": "유일수",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 25,
+      "name": "대한불교용산조계종",
+      "branch": "대구",
+      "address": "대구광역시 동구 효목동 996번지",
+      "dharma_name": "철산",
+      "legal_name": "김선재",
+      "representative": "김선재",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 26,
+      "name": "불교재단조계종",
+      "branch": "경북",
+      "address": "경북 권위군 고로면 인곡2리 388",
+      "dharma_name": "왕인",
+      "legal_name": "안정근",
+      "representative": "안정근",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 27,
+      "name": "(사)총남불교조계종",
+      "branch": "대구",
+      "address": "대구시 북구 칠성동1가 276-179",
+      "dharma_name": "청암",
+      "legal_name": "도한수",
+      "representative": "도한수",
+      "title": "종정"
+    },
+    {
+      "org_no": 28,
+      "name": "한국불교전법조계종",
+      "branch": "대구",
+      "address": "대구시 수성구 파동 440-3",
+      "dharma_name": "일웅",
+      "legal_name": "김철우",
+      "representative": "김철우",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 29,
+      "name": "한국호국불교조계종",
+      "branch": "경북",
+      "address": "경북 칠곡군 가산면 다부리 423번지",
+      "dharma_name": "혜륜",
+      "legal_name": "이윤식",
+      "representative": "이윤식",
+      "title": "종정"
+    },
+    {
+      "org_no": 30,
+      "name": "대한불교보현조계종",
+      "branch": "경북",
+      "address": "경북 포항시 북구 죽장면 일광리",
+      "dharma_name": null,
+      "legal_name": "이차선",
+      "representative": "이차선",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 31,
+      "name": "(사)대한불교율사조계종",
+      "branch": "경남",
+      "address": "경남 김해시 대동면 예안리 459-2",
+      "dharma_name": "청파",
+      "legal_name": "안종억",
+      "representative": "안종억",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 32,
+      "name": "대한불교대원종",
+      "branch": "경남",
+      "address": "경남 김해시 한림면 병동리 20번지",
+      "dharma_name": "정허",
+      "legal_name": "안신풍",
+      "representative": "안신풍",
+      "title": "종정"
+    },
+    {
+      "org_no": 33,
+      "name": "(사)대한불교삼보조계종",
+      "branch": "경남",
+      "address": "경남 김해시 동상동42-3",
+      "dharma_name": "청학",
+      "legal_name": "송원진",
+      "representative": "송원진",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 34,
+      "name": "대한불교달마선종",
+      "branch": "부산",
+      "address": "부산시 연제구 거제2동 758-30",
+      "dharma_name": "보리 현광",
+      "legal_name": "김용익",
+      "representative": "김용익",
+      "title": "종정"
+    },
+    {
+      "org_no": 35,
+      "name": "대한불교해탈조계종",
+      "branch": "부산",
+      "address": "부산시 기장군 정관면 용수리5번지",
+      "dharma_name": "대광",
+      "legal_name": "문진열",
+      "representative": "문진열",
+      "title": "종정"
+    },
+    {
+      "org_no": 36,
+      "name": "(사)대한불교연합조계종",
+      "branch": "경북",
+      "address": "경북 경주시 석장동 산54-8",
+      "dharma_name": "혜일",
+      "legal_name": "김성술",
+      "representative": "김성술",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 37,
+      "name": "(사)대한불교선종",
+      "branch": "경북",
+      "address": "경북 포항시 흥해읍 해안로 24-3",
+      "dharma_name": "효담",
+      "legal_name": "박호영",
+      "representative": "박호영",
+      "title": "이사장"
+    },
+    {
+      "org_no": 38,
+      "name": "대한불교서각종",
+      "branch": "대구",
+      "address": "대구시 서구 비산7동1283-53",
+      "dharma_name": "원각",
+      "legal_name": "한경수",
+      "representative": "한경수",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 39,
+      "name": "(사)대중불교조계종",
+      "branch": "울산",
+      "address": "울산시 북구 달천동 793",
+      "dharma_name": "향덕",
+      "legal_name": "박승억",
+      "representative": "박승억",
+      "title": "종정"
+    },
+    {
+      "org_no": 40,
+      "name": "대한선불교조계종",
+      "branch": "대전",
+      "address": "대전시 중구 문창동 123-33",
+      "dharma_name": "용담",
+      "legal_name": "김무흥",
+      "representative": "김무흥",
+      "title": "종정"
+    },
+    {
+      "org_no": 41,
+      "name": "한국불교정토종",
+      "branch": "경북",
+      "address": "경북 경산시 진량읍 신제리 95번지",
+      "dharma_name": "유화",
+      "legal_name": "김순자",
+      "representative": "김순자",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 42,
+      "name": "한국불교원효종",
+      "branch": "부산",
+      "address": "부산시 북구 만덕1동 산214-3번지",
+      "dharma_name": null,
+      "legal_name": "안상수",
+      "representative": "안상수",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 43,
+      "name": "한국불교동산조계종",
+      "branch": "대구",
+      "address": "대구시 동구 도학동367",
+      "dharma_name": "경암",
+      "legal_name": "조재우",
+      "representative": "조재우",
+      "title": "종정"
+    },
+    {
+      "org_no": 44,
+      "name": "대한불교대각종",
+      "branch": "충남",
+      "address": "충남 부여군 내산면 저동리 산33-5",
+      "dharma_name": "만청",
+      "legal_name": "이창배",
+      "representative": "이창배",
+      "title": "종정"
+    },
+    {
+      "org_no": 45,
+      "name": "한국불교원각종",
+      "branch": "대구",
+      "address": "대구시 달성군 옥포면 본리리",
+      "dharma_name": "혜철",
+      "legal_name": "이병출",
+      "representative": "이병출",
+      "title": "종정"
+    },
+    {
+      "org_no": 46,
+      "name": "한국불교약불조계종",
+      "branch": "강원",
+      "address": "강원도 홍천군 홍천읍 상오안리 높은터로96",
+      "dharma_name": "불광",
+      "legal_name": "임채근",
+      "representative": "임채근",
+      "title": "종정"
+    },
+    {
+      "org_no": 47,
+      "name": "(사)한국불교조계종",
+      "branch": "경북",
+      "address": "경북 문경시 마성면 신현1리 300",
+      "dharma_name": "대봉",
+      "legal_name": "이종수",
+      "representative": "이종수",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 48,
+      "name": "대한불교불광종",
+      "branch": "경북",
+      "address": "경북 영주시 조암동 765",
+      "dharma_name": "청원",
+      "legal_name": "박수웅",
+      "representative": "박수웅",
+      "title": "종정"
+    },
+    {
+      "org_no": 49,
+      "name": "한국불교지장조계종",
+      "branch": "경북",
+      "address": "경북 청송군 현동면 눌인리 47",
+      "dharma_name": "대천",
+      "legal_name": "문연우",
+      "representative": "문연우",
+      "title": "종정"
+    },
+    {
+      "org_no": 50,
+      "name": "세계불교법륜종",
+      "branch": "강원",
+      "address": "강원도 원주시 판부면 금대리 779",
+      "dharma_name": null,
+      "legal_name": "강영수",
+      "representative": "강영수",
+      "title": "종정"
+    },
+    {
+      "org_no": 51,
+      "name": "대한불교천인종",
+      "branch": "충북",
+      "address": "충북 청원군 미원면 중리 99",
+      "dharma_name": null,
+      "legal_name": "노행용",
+      "representative": "노행용",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 52,
+      "name": "(재)한국불교조계종",
+      "branch": "인천",
+      "address": "인천시 계양구 오류동 155-2",
+      "dharma_name": "보현",
+      "legal_name": "서보현",
+      "representative": "서보현",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 53,
+      "name": "천지불교법왕종",
+      "branch": "인천",
+      "address": "인천시 부평구 부개동 25-21",
+      "dharma_name": null,
+      "legal_name": "전종재",
+      "representative": "전종재",
+      "title": "종정"
+    },
+    {
+      "org_no": 54,
+      "name": "(재)한국대승불교여래종",
+      "branch": "기타",
+      "address": "성남시 중원구 은행동 산7번지",
+      "dharma_name": "인왕",
+      "legal_name": "신판석",
+      "representative": "신판석",
+      "title": "종정"
+    },
+    {
+      "org_no": 55,
+      "name": "종단세계선불교",
+      "branch": "충북",
+      "address": "충북 괴산군 문광면 광덕5구 729",
+      "dharma_name": "한울",
+      "legal_name": "박영주",
+      "representative": "박영주",
+      "title": "종정"
+    },
+    {
+      "org_no": 56,
+      "name": "대승불교관음종",
+      "branch": "강원",
+      "address": "강원도 강릉시 왕산면 도마2리 5반",
+      "dharma_name": "원담",
+      "legal_name": "김정길",
+      "representative": "김정길",
+      "title": "종정"
+    },
+    {
+      "org_no": 57,
+      "name": "대한불교천지종",
+      "branch": "경기",
+      "address": "경기도 군포시 금정동 84-12",
+      "dharma_name": "일공",
+      "legal_name": "정정수",
+      "representative": "정정수",
+      "title": "종정"
+    },
+    {
+      "org_no": 58,
+      "name": "대한신불교천우종",
+      "branch": "서울",
+      "address": "서울 중구 황학동 2491 청수빌딩4층",
+      "dharma_name": "일강",
+      "legal_name": "선이봉",
+      "representative": "선이봉",
+      "title": "종정"
+    },
+    {
+      "org_no": 59,
+      "name": "대한불교본불종",
+      "branch": "충남",
+      "address": "충남 부여군 세도면 수고리 산44",
+      "dharma_name": null,
+      "legal_name": "이종천",
+      "representative": "이종천",
+      "title": "종정"
+    },
+    {
+      "org_no": 60,
+      "name": "한국불교반야종",
+      "branch": "경북",
+      "address": "경북 경주시 감포읍 감포리",
+      "dharma_name": "지",
+      "legal_name": "한재환",
+      "representative": "한재환",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 61,
+      "name": "대한불교달마선종",
+      "branch": "부산",
+      "address": "부산시 진구 전포1동 345-15",
+      "dharma_name": null,
+      "legal_name": "정병환",
+      "representative": "정병환",
+      "title": "종정"
+    },
+    {
+      "org_no": 62,
+      "name": "대한불교법연종",
+      "branch": "부산",
+      "address": "부산 금정구 부곡2동 267-8 해원4층",
+      "dharma_name": "조연",
+      "legal_name": "석조연",
+      "representative": "석조연",
+      "title": "종정"
+    },
+    {
+      "org_no": 63,
+      "name": "한국불교유마종",
+      "branch": "서울",
+      "address": "서울 관악구 봉천동 산101-7",
+      "dharma_name": "무해",
+      "legal_name": "김길수",
+      "representative": "김길수",
+      "title": "종정"
+    },
+    {
+      "org_no": 64,
+      "name": "한국불교임제정종",
+      "branch": "충남",
+      "address": "충남 서천군 판교면 흥림리 293",
+      "dharma_name": "택봉",
+      "legal_name": "김재호",
+      "representative": "김재호",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 65,
+      "name": "대한불교임제종",
+      "branch": "서울",
+      "address": "서울 성북구 정릉3동 767-1",
+      "dharma_name": "용화",
+      "legal_name": "나인식",
+      "representative": "나인식",
+      "title": "종정"
+    },
+    {
+      "org_no": 66,
+      "name": "대승불교법왕종",
+      "branch": "경북",
+      "address": "경북 영천시 신령면 화남리 500번지",
+      "dharma_name": "정산",
+      "legal_name": "최복수",
+      "representative": "최복수",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 67,
+      "name": "호국불교효예종",
+      "branch": "서울",
+      "address": "서울 동대문구 이문2동 421-3",
+      "dharma_name": null,
+      "legal_name": "신승도",
+      "representative": "신승도",
+      "title": "종정"
+    },
+    {
+      "org_no": 68,
+      "name": "미주불교불국종",
+      "branch": "충남",
+      "address": "충남 보령시 응천읍 평리 산14-1",
+      "dharma_name": "한불",
+      "legal_name": "김금타",
+      "representative": "김금타",
+      "title": "종정"
+    },
+    {
+      "org_no": 69,
+      "name": "한국불교미륵종",
+      "branch": "경남",
+      "address": "경남 김해시 진례면 신안리 300",
+      "dharma_name": "송정",
+      "legal_name": "윤우호",
+      "representative": "윤우호",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 70,
+      "name": "대한불교반야종",
+      "branch": "전남",
+      "address": "전남 구례군 문척면 죽마리 산7번지",
+      "dharma_name": null,
+      "legal_name": "조윤심",
+      "representative": "조윤심",
+      "title": "종정"
+    },
+    {
+      "org_no": 71,
+      "name": "세계불교평화종",
+      "branch": "강원",
+      "address": "강원도 원주시 단계동 810번지 21/1",
+      "dharma_name": "도암",
+      "legal_name": "김지봉",
+      "representative": "김지봉",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 72,
+      "name": "대한불교대승종",
+      "branch": "경기",
+      "address": "경기도 안양시 동안구 비산1동 산186-19",
+      "dharma_name": "일오",
+      "legal_name": "윤영구",
+      "representative": "윤영구",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 73,
+      "name": "해동불교평화종",
+      "branch": "경북",
+      "address": "경북 성주군 금수면 어은리",
+      "dharma_name": "청암 대표자",
+      "legal_name": "최",
+      "representative": "최",
+      "title": "종정"
+    },
+    {
+      "org_no": 74,
+      "name": "대선불교조계종",
+      "branch": "대구",
+      "address": "대구시 수성구 범물동 1118-1",
+      "dharma_name": "동산",
+      "legal_name": "문용호",
+      "representative": "문용호",
+      "title": "종정"
+    },
+    {
+      "org_no": 75,
+      "name": "대한불교조계종선불교",
+      "branch": "부산",
+      "address": "부산시 기장군 정관면 병산리 산88-1",
+      "dharma_name": null,
+      "legal_name": "양연헌",
+      "representative": "양연헌",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 76,
+      "name": "불교단체목멱종",
+      "branch": "서울",
+      "address": "서울 용산구 이태원2동 260-17",
+      "dharma_name": "목멱",
+      "legal_name": "김재연",
+      "representative": "김재연",
+      "title": "원장"
+    },
+    {
+      "org_no": 77,
+      "name": "세계불교일화종",
+      "branch": "부산",
+      "address": "부산시 연제구 연산8동 383-34",
+      "dharma_name": "황정",
+      "legal_name": "나명국",
+      "representative": "나명국",
+      "title": "종정"
+    },
+    {
+      "org_no": 78,
+      "name": "국제선불교조계종",
+      "branch": "서울",
+      "address": "서울 마포구 서교동 449",
+      "dharma_name": "목탁",
+      "legal_name": "상경찬",
+      "representative": "상경찬",
+      "title": "종정"
+    },
+    {
+      "org_no": 79,
+      "name": "한국불교선덕종",
+      "branch": "경기",
+      "address": "경기도 남양주시 와부읍 월문6리 43-13",
+      "dharma_name": "각화",
+      "legal_name": "신영식",
+      "representative": "신영식",
+      "title": "종정"
+    },
+    {
+      "org_no": 80,
+      "name": "한국불교대승법사종",
+      "branch": "서울",
+      "address": "서울 종로구 견지동 110-39 한선빌딩 3층",
+      "dharma_name": "지일",
+      "legal_name": "박상갑",
+      "representative": "박상갑",
+      "title": "종정"
+    },
+    {
+      "org_no": 81,
+      "name": "회천법계천일종",
+      "branch": "경기",
+      "address": "경기도 양평군 양서면 신원리 733",
+      "dharma_name": null,
+      "legal_name": "박수종",
+      "representative": "박수종",
+      "title": "종정"
+    },
+    {
+      "org_no": 82,
+      "name": "한국불교법보조계종",
+      "branch": "경남",
+      "address": "경남 창원시 마산합포구 진동면 요장리 23",
+      "dharma_name": "고석",
+      "legal_name": "최연일",
+      "representative": "최연일",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 83,
+      "name": "대한불교용화선종",
+      "branch": "경기",
+      "address": "경기도 부천시 원미구 약대동 1288",
+      "dharma_name": "경원",
+      "legal_name": "전춘자",
+      "representative": "전춘자",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 84,
+      "name": "대한불교불일조계종",
+      "branch": "전남",
+      "address": "전남 담양군 월산면 용암리 산252",
+      "dharma_name": null,
+      "legal_name": "서일종",
+      "representative": "서일종",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 85,
+      "name": "(사)대한불교해동종",
+      "branch": "경기",
+      "address": "경기도 용인시 수지구 성북동 393-1",
+      "dharma_name": "송산",
+      "legal_name": "이종완",
+      "representative": "이종완",
+      "title": "부총재"
+    },
+    {
+      "org_no": 86,
+      "name": "대한불교상락원",
+      "branch": "강원",
+      "address": "강원도 고성군 간성읍 교동리 281",
+      "dharma_name": "정오",
+      "legal_name": "최정한",
+      "representative": "최정한",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 87,
+      "name": "대한불교교화선종",
+      "branch": "강원",
+      "address": "강원도 인제군 남면 갑둔리 842",
+      "dharma_name": "혜명",
+      "legal_name": "허범",
+      "representative": "허범",
+      "title": "종정"
+    },
+    {
+      "org_no": 88,
+      "name": "(사)세계불교문화교류연맹",
+      "branch": "강원",
+      "address": "강원도 인제군 남면 갑둔리 842",
+      "dharma_name": "혜명",
+      "legal_name": "허범",
+      "representative": "허범",
+      "title": "종정"
+    },
+    {
+      "org_no": 89,
+      "name": "대한불교무량종",
+      "branch": "경남",
+      "address": "경남 하동군 적량면 서리 550",
+      "dharma_name": "혜안",
+      "legal_name": "정동식",
+      "representative": "정동식",
+      "title": "종정"
+    },
+    {
+      "org_no": 90,
+      "name": "대한불교연화종",
+      "branch": "부산",
+      "address": "부산 금정구 노포동 361",
+      "dharma_name": "동원",
+      "legal_name": "김복연",
+      "representative": "김복연",
+      "title": "종정"
+    },
+    {
+      "org_no": 91,
+      "name": "대한불교 용화세계 미륵종",
+      "branch": "서울",
+      "address": "서울 관악구 봉천6동 34-6",
+      "dharma_name": "월단",
+      "legal_name": "김숙희",
+      "representative": "김숙희",
+      "title": "종정"
+    },
+    {
+      "org_no": 92,
+      "name": "대한불교일월종",
+      "branch": "경북",
+      "address": "경북 영덕군 달산면 용평리 268",
+      "dharma_name": "대원",
+      "legal_name": "최진동",
+      "representative": "최진동",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 93,
+      "name": "세계불교법사종",
+      "branch": "인천",
+      "address": "인천시 중구 중산동 산 205-5",
+      "dharma_name": "대하",
+      "legal_name": "하순성",
+      "representative": "하순성",
+      "title": "종정"
+    },
+    {
+      "org_no": 94,
+      "name": "세계불교해동화엄종",
+      "branch": "충북",
+      "address": "충북 제천시 수산면 오티리 350",
+      "dharma_name": null,
+      "legal_name": "석월담",
+      "representative": "석월담",
+      "title": "종정"
+    },
+    {
+      "org_no": 95,
+      "name": "통합불교 아미타종",
+      "branch": "서울",
+      "address": "서울 금천구 시흥동 907-7",
+      "dharma_name": null,
+      "legal_name": "이기욱",
+      "representative": "이기욱",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 96,
+      "name": "(재)한국불교 구산선문회",
+      "branch": "전남",
+      "address": "전남 구례군 간전면 운천리 302-1",
+      "dharma_name": null,
+      "legal_name": "최재호",
+      "representative": "최재호",
+      "title": "이사장"
+    },
+    {
+      "org_no": 97,
+      "name": "대한호국불교 소림선종",
+      "branch": "강원",
+      "address": "강원도 원주시 귀래면 용암리",
+      "dharma_name": "연화",
+      "legal_name": "주광석",
+      "representative": "주광석",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 98,
+      "name": "대한불교유심종",
+      "branch": "전북",
+      "address": "전북 전주시 완산구 평화1동 1가 450-4",
+      "dharma_name": null,
+      "legal_name": "김정일",
+      "representative": "김정일",
+      "title": "종정"
+    },
+    {
+      "org_no": 99,
+      "name": "(사)한국불교극락조계종",
+      "branch": "전북",
+      "address": "전북 정읍시 응동면 산성리 488-2",
+      "dharma_name": "은곡",
+      "legal_name": "조병남",
+      "representative": "조병남",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 100,
+      "name": "대한불교관음성종",
+      "branch": "강원",
+      "address": "강원도 양양군 강현면 정암리 141-4",
+      "dharma_name": "관행",
+      "legal_name": "정숙자",
+      "representative": "정숙자",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 101,
+      "name": "대한불교여래대명종",
+      "branch": "인천",
+      "address": "인천시 부평구 갈산1동 66-16 4층",
+      "dharma_name": null,
+      "legal_name": "이근원",
+      "representative": "이근원",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 102,
+      "name": "대한불교대성종",
+      "branch": "경남",
+      "address": "경남 창녕군 남지읍 고곡리 671-1",
+      "dharma_name": "대",
+      "legal_name": "김영기",
+      "representative": "김영기",
+      "title": "종정"
+    },
+    {
+      "org_no": 103,
+      "name": "현대불교미륵종",
+      "branch": "서울",
+      "address": "서울 강동구 암사동 490-48",
+      "dharma_name": "원공",
+      "legal_name": "유명곤",
+      "representative": "유명곤",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 104,
+      "name": "해동불교 임제조계종",
+      "branch": "경남",
+      "address": "경남 사천시 서포면 비토리 172-1",
+      "dharma_name": "혜륜",
+      "legal_name": "백선권",
+      "representative": "백선권",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 105,
+      "name": "한국불교 전통조계종",
+      "branch": "경북",
+      "address": "경북 포항시 북구 흥해읍 매산리 556-1",
+      "dharma_name": "혜봉",
+      "legal_name": "김일석",
+      "representative": "김일석",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 106,
+      "name": "대한불교 참수행 정각종",
+      "branch": "서울",
+      "address": "서울 서초구 방배본동 788-59 삼전빌딩 4층",
+      "dharma_name": "덕정",
+      "legal_name": "이형덕",
+      "representative": "이형덕",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 107,
+      "name": "한국불교 내외종",
+      "branch": "부산",
+      "address": "부산시 기장군 철마면 임기리 산97",
+      "dharma_name": "청담",
+      "legal_name": "윤문봉",
+      "representative": "윤문봉",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 108,
+      "name": "대한불교 정법종",
+      "branch": "경북",
+      "address": "경북 군위군 군위읍 수서2리 1217",
+      "dharma_name": null,
+      "legal_name": "석덕암",
+      "representative": "석덕암",
+      "title": "종정"
+    },
+    {
+      "org_no": 109,
+      "name": "대한불교 지법 태고종",
+      "branch": "서울",
+      "address": "서울 성북구 보문동7가 122-1",
+      "dharma_name": "지",
+      "legal_name": "반동환",
+      "representative": "반동환",
+      "title": "종정"
+    },
+    {
+      "org_no": 110,
+      "name": "(사)한국불교 삼론종",
+      "branch": "강원",
+      "address": "강원도 평창군 진부면 화의리 228",
+      "dharma_name": "석봉",
+      "legal_name": "전석파",
+      "representative": "전석파",
+      "title": "종정"
+    },
+    {
+      "org_no": 111,
+      "name": "대한불교 호연총회",
+      "branch": "서울",
+      "address": "서울 은평구 신사동 26-30 2층",
+      "dharma_name": "호연",
+      "legal_name": "최윤상",
+      "representative": "최윤상",
+      "title": "대표"
+    },
+    {
+      "org_no": 112,
+      "name": "한국불교 해원종",
+      "branch": "서울",
+      "address": "서울 관악구 신림4동 1464-76",
+      "dharma_name": "해원",
+      "legal_name": "박의석",
+      "representative": "박의석",
+      "title": "종정"
+    },
+    {
+      "org_no": 113,
+      "name": "한국불교 연화종",
+      "branch": "서울",
+      "address": "서울시 동작구 사당2동 79-19",
+      "dharma_name": "연화",
+      "legal_name": "김점자",
+      "representative": "김점자",
+      "title": "종정"
+    },
+    {
+      "org_no": 114,
+      "name": "대한불교 위양종",
+      "branch": "충남",
+      "address": "충남 천안시 동남구 옛농고8길 11호",
+      "dharma_name": "위산",
+      "legal_name": "청해",
+      "representative": "청해",
+      "title": "종정"
+    },
+    {
+      "org_no": 115,
+      "name": "세계불교평화종",
+      "branch": "서울",
+      "address": "서울 동작구 대방동 337-2호",
+      "dharma_name": "고경",
+      "legal_name": "김춘석",
+      "representative": "김춘석",
+      "title": "종정"
+    },
+    {
+      "org_no": 116,
+      "name": "대한불교의성종",
+      "branch": "경기",
+      "address": "경기도 양평군 강하면 전수리 631-1",
+      "dharma_name": "청산",
+      "legal_name": "석의성",
+      "representative": "석의성",
+      "title": "종정"
+    },
+    {
+      "org_no": 117,
+      "name": "대한불교금강종",
+      "branch": "서울",
+      "address": "서울시 관악구 신림동 1416-3",
+      "dharma_name": "혜원",
+      "legal_name": "김명철",
+      "representative": "김명철",
+      "title": "종정"
+    },
+    {
+      "org_no": 118,
+      "name": "(사)세계불교 미륵종",
+      "branch": "부산",
+      "address": "부산시 진구 부전동 573-3 208호",
+      "dharma_name": "전인",
+      "legal_name": "석 전인",
+      "representative": "석 전인",
+      "title": "종정"
+    },
+    {
+      "org_no": 119,
+      "name": "세계불교 국제연맹 재단조계종",
+      "branch": "충북",
+      "address": "충북 청주시 상당구 북문로2가 15번지 3층",
+      "dharma_name": "도룡",
+      "legal_name": "엄상섭",
+      "representative": "엄상섭",
+      "title": "종정"
+    },
+    {
+      "org_no": 120,
+      "name": "세계불교 세심종",
+      "branch": "충북",
+      "address": "충북 옥천군 군북면 추소리 694번지",
+      "dharma_name": "범흥",
+      "legal_name": "유경남",
+      "representative": "유경남",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 121,
+      "name": "대한호국불교 효예종",
+      "branch": "서울",
+      "address": "서울 동대문구 천장산로 13길 52호",
+      "dharma_name": "일산,",
+      "legal_name": "신승도",
+      "representative": "신승도",
+      "title": "종정"
+    },
+    {
+      "org_no": 122,
+      "name": "대한불교도생조계종",
+      "branch": "대구",
+      "address": "대구시 북구 고성2가 8-3]",
+      "dharma_name": "회광",
+      "legal_name": "김익현",
+      "representative": "김익현",
+      "title": null
+    },
+    {
+      "org_no": 123,
+      "name": "현대불교 각원조계종",
+      "branch": "서울",
+      "address": "서울시 동대문구 용두동 233-30",
+      "dharma_name": "구암",
+      "legal_name": "이봉영",
+      "representative": "이봉영",
+      "title": "종정"
+    },
+    {
+      "org_no": 124,
+      "name": "대한불교 본원 조계종",
+      "branch": "서울",
+      "address": "서울시 강남구 신사동 596",
+      "dharma_name": "혜광",
+      "legal_name": "김순칠",
+      "representative": "김순칠",
+      "title": "종정"
+    },
+    {
+      "org_no": 125,
+      "name": "대한불교 태종원",
+      "branch": "부산",
+      "address": "부산시 영도구 동산2동 산29-4",
+      "dharma_name": "영공",
+      "legal_name": "이도성",
+      "representative": "이도성",
+      "title": "조실"
+    },
+    {
+      "org_no": 126,
+      "name": "세계불교조계종",
+      "branch": "경기",
+      "address": "경기도 둉인시 처인구 백암면 박곡리 산99-3",
+      "dharma_name": "현",
+      "legal_name": "이광재",
+      "representative": "이광재",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 127,
+      "name": "(사)대한불교통합선교종",
+      "branch": "충남",
+      "address": "충남 천안시 동남구 세종로 4925",
+      "dharma_name": "호월,화엄",
+      "legal_name": "김광옥",
+      "representative": "김광옥",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 128,
+      "name": "대한불교법계종",
+      "branch": "충북",
+      "address": "충북 제천시 금성면 호반로 4369",
+      "dharma_name": "청산",
+      "legal_name": "김규섭",
+      "representative": "김규섭",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 129,
+      "name": "선불교 조계종",
+      "branch": "서울",
+      "address": "서울시 종로구 평창동 234-26",
+      "dharma_name": "대웅",
+      "legal_name": "석대웅",
+      "representative": "석대웅",
+      "title": "종정"
+    },
+    {
+      "org_no": 130,
+      "name": "대한전무자격교육관리협회",
+      "branch": "경기",
+      "address": "남양주시 진접읍 장현리 625",
+      "dharma_name": "범부,운담",
+      "legal_name": "홍권표",
+      "representative": "홍권표",
+      "title": "대표"
+    },
+    {
+      "org_no": 131,
+      "name": "대한불교봉불종",
+      "branch": "서울",
+      "address": "서울 동대문구 용두1동 38-1 3",
+      "dharma_name": "혜민",
+      "legal_name": "정순금",
+      "representative": "정순금",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 132,
+      "name": "대한불교 아미타여래종",
+      "branch": "경기",
+      "address": "경기도 동두천시 상태동 3-14",
+      "dharma_name": "의천",
+      "legal_name": "최상복",
+      "representative": "최상복",
+      "title": "종정"
+    },
+    {
+      "org_no": 133,
+      "name": "대한불교광명조계종",
+      "branch": "기타",
+      "address": "춘천시 남면 총효로 685",
+      "dharma_name": "진공(혜광)",
+      "legal_name": "김완길",
+      "representative": "김완길",
+      "title": "종정"
+    },
+    {
+      "org_no": 134,
+      "name": "한국불교 법안조계종",
+      "branch": "경기",
+      "address": "경기도 용인시 처인구 이동면 천리 500-1",
+      "dharma_name": "본좌",
+      "legal_name": "이운우",
+      "representative": "이운우",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 135,
+      "name": "대한불교 정화조계종",
+      "branch": "기타",
+      "address": "춘천시 남면 충효로 685",
+      "dharma_name": "진공(혜광)",
+      "legal_name": "김완길",
+      "representative": "김완길",
+      "title": "종정"
+    },
+    {
+      "org_no": 136,
+      "name": "대한불교법사종",
+      "branch": "서울",
+      "address": "서울시 중구 순화동 6-17 혜명빌딩6층",
+      "dharma_name": "영월",
+      "legal_name": "석혜암",
+      "representative": "석혜암",
+      "title": "종정"
+    },
+    {
+      "org_no": 137,
+      "name": "대한불교 아미타여래종",
+      "branch": "경기",
+      "address": "경기도 동두천시 상태동 3-14 1/3",
+      "dharma_name": "수원",
+      "legal_name": "이원근",
+      "representative": "이원근",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 138,
+      "name": "(사)선종대한불교조계종",
+      "branch": "경기",
+      "address": "경기도 안산시 상록구 이동 715-8",
+      "dharma_name": "진공,대명",
+      "legal_name": "정하응",
+      "representative": "정하응",
+      "title": "선원장"
+    },
+    {
+      "org_no": 139,
+      "name": "(사)대한불교 수미산문 조동정종",
+      "branch": "경기",
+      "address": "경기도 안성시 보개면 신장리 산44",
+      "dharma_name": "정림",
+      "legal_name": "석정림",
+      "representative": "석정림",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 140,
+      "name": "사회복지법인 수산자비선원",
+      "branch": "경남",
+      "address": "경남 창원시 의창구 도계동 341-1",
+      "dharma_name": null,
+      "legal_name": "석법상",
+      "representative": "석법상",
+      "title": "대표"
+    },
+    {
+      "org_no": 141,
+      "name": "(사)국제승가 법왕청",
+      "branch": "경기",
+      "address": "경기도 성남시 수정구 양지동 725",
+      "dharma_name": "보광",
+      "legal_name": "박영래",
+      "representative": "박영래",
+      "title": "종정"
+    },
+    {
+      "org_no": 142,
+      "name": "(재)대한불교일붕선교종",
+      "branch": "경남",
+      "address": "경남 밀양시 산오면 회곡리 61",
+      "dharma_name": "지공",
+      "legal_name": "임외출",
+      "representative": "임외출",
+      "title": "대표"
+    },
+    {
+      "org_no": 143,
+      "name": "한국불교태고종",
+      "branch": "서울",
+      "address": "서울 종로구 시간동 112",
+      "dharma_name": "인공",
+      "legal_name": "박인공",
+      "representative": "박인공",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 144,
+      "name": "세계불교 수미산문 선불종",
+      "branch": "전북",
+      "address": "전북 진안군 성수면 용포리 산90",
+      "dharma_name": "보관 월천",
+      "legal_name": "김정환",
+      "representative": "김정환",
+      "title": "종정"
+    },
+    {
+      "org_no": 145,
+      "name": "대한불자예술인협회",
+      "branch": "서울",
+      "address": "서울 동대문구 무학로 35길 우신빌딩 311",
+      "dharma_name": null,
+      "legal_name": "이형호",
+      "representative": "이형호",
+      "title": "회장"
+    },
+    {
+      "org_no": 146,
+      "name": "영산불교 현지궁108예술원",
+      "branch": "인천",
+      "address": "인천시 남동구 간석3동 태화아파트 102동901호",
+      "dharma_name": "머루",
+      "legal_name": "김정안",
+      "representative": "김정안",
+      "title": "대표"
+    },
+    {
+      "org_no": 147,
+      "name": "그린불교연합당대표",
+      "branch": "경북",
+      "address": "경북 포항시 오천읍",
+      "dharma_name": "장주",
+      "legal_name": "이재열",
+      "representative": "이재열",
+      "title": "회주"
+    },
+    {
+      "org_no": 148,
+      "name": "한국불교태고종",
+      "branch": "서울",
+      "address": "서울시 양천구 곰달래로 28",
+      "dharma_name": "혜",
+      "legal_name": "최수복",
+      "representative": "최수복",
+      "title": "원장"
+    },
+    {
+      "org_no": 149,
+      "name": "대한보리달마종",
+      "branch": "경기",
+      "address": "경기도 여주군 북내면 장안2리",
+      "dharma_name": null,
+      "legal_name": "김충환",
+      "representative": "김충환",
+      "title": "종정"
+    },
+    {
+      "org_no": 150,
+      "name": "선농교단 우리불교조계종",
+      "branch": "전북",
+      "address": "전북 부안군 상서면 봉정리 567-1",
+      "dharma_name": "현불",
+      "legal_name": "이창수",
+      "representative": "이창수",
+      "title": "종정"
+    },
+    {
+      "org_no": 151,
+      "name": "대한불교 금강약명종",
+      "branch": "기타",
+      "address": "포항시 남빈동 989-35",
+      "dharma_name": "보현",
+      "legal_name": "정순화",
+      "representative": "정순화",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 152,
+      "name": "(사)한국불교호법진흥회",
+      "branch": "경남",
+      "address": "경남 양산시 매곡동 801",
+      "dharma_name": "설송",
+      "legal_name": "석혜운",
+      "representative": "석혜운",
+      "title": "대표"
+    },
+    {
+      "org_no": 153,
+      "name": "(사)대한불교 평화통일협력종",
+      "branch": "경기",
+      "address": "경기도 파주시 문산읍 마정리 117번지",
+      "dharma_name": "일선",
+      "legal_name": "윤동암",
+      "representative": "윤동암",
+      "title": "종정"
+    },
+    {
+      "org_no": 154,
+      "name": "통일불교조계종",
+      "branch": "서울",
+      "address": "서울시 서초구 잠원동 17-11",
+      "dharma_name": "문수",
+      "legal_name": "이재묵",
+      "representative": "이재묵",
+      "title": "종정"
+    },
+    {
+      "org_no": 155,
+      "name": "(사)대한불교해인종",
+      "branch": "부산",
+      "address": "부산시 사상구 주례2동 46-1",
+      "dharma_name": "혜지",
+      "legal_name": "천해원",
+      "representative": "천해원",
+      "title": "종정"
+    },
+    {
+      "org_no": 156,
+      "name": "(사)대한불교승가종",
+      "branch": "부산",
+      "address": "부산시 금정구 구서2동 177-15",
+      "dharma_name": "월인",
+      "legal_name": "강습득",
+      "representative": "강습득",
+      "title": "종정"
+    },
+    {
+      "org_no": 157,
+      "name": "한국불교 해심조계종",
+      "branch": "경기",
+      "address": "경기도 이천시 경충대로 2737",
+      "dharma_name": "무진본",
+      "legal_name": "최영태",
+      "representative": "최영태",
+      "title": "종정"
+    },
+    {
+      "org_no": 158,
+      "name": "대한불교열반종",
+      "branch": "경기",
+      "address": "경기도 용인시 해곡동 43",
+      "dharma_name": "해곡",
+      "legal_name": "이해근",
+      "representative": "이해근",
+      "title": "종정"
+    },
+    {
+      "org_no": 159,
+      "name": "한국불교불일종",
+      "branch": "경남",
+      "address": "경남 거제시 동부면 부촌리 107-4",
+      "dharma_name": "도열",
+      "legal_name": "최동만",
+      "representative": "최동만",
+      "title": "종정"
+    },
+    {
+      "org_no": 160,
+      "name": "삼학불교미륵선조계종",
+      "branch": "인천",
+      "address": "인천시 남동구 만수3동 산21",
+      "dharma_name": "해월 허공",
+      "legal_name": "최석호",
+      "representative": "최석호",
+      "title": "종정"
+    },
+    {
+      "org_no": 161,
+      "name": "대한불교 법선종",
+      "branch": "기타",
+      "address": "포항시 남번동 185-170",
+      "dharma_name": "은",
+      "legal_name": "이화원",
+      "representative": "이화원",
+      "title": "종정"
+    },
+    {
+      "org_no": 162,
+      "name": "(사)대한불교지장조계종",
+      "branch": "경북",
+      "address": "경북 영천시 임고면 선원2리 889",
+      "dharma_name": "대천",
+      "legal_name": "문연우",
+      "representative": "문연우",
+      "title": "종정"
+    },
+    {
+      "org_no": 163,
+      "name": "대한불교불이종",
+      "branch": "부산",
+      "address": "부산시 동구 좌천동 809-12",
+      "dharma_name": "대원",
+      "legal_name": "최정렬",
+      "representative": "최정렬",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 164,
+      "name": "(사)한국불교환인종",
+      "branch": "대구",
+      "address": "대구시 수성구 범어3동 1071",
+      "dharma_name": "정안",
+      "legal_name": "신기준",
+      "representative": "신기준",
+      "title": "종정"
+    },
+    {
+      "org_no": 165,
+      "name": "대한불교정토종",
+      "branch": "대전",
+      "address": "대전시 유성구 원신흥동 337-2",
+      "dharma_name": "해만",
+      "legal_name": "박선홍",
+      "representative": "박선홍",
+      "title": "대표"
+    },
+    {
+      "org_no": 166,
+      "name": "대한불교연화종",
+      "branch": "경남",
+      "address": "경남 김해시 한림면 한림로 47-185",
+      "dharma_name": "청호",
+      "legal_name": "송삼복",
+      "representative": "송삼복",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 167,
+      "name": "한국연합불교 조계종",
+      "branch": "경남",
+      "address": "경남 양산시 삼호동 280",
+      "dharma_name": "설송",
+      "legal_name": "석혜운",
+      "representative": "석혜운",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 168,
+      "name": "한국불교 약사여래조계종",
+      "branch": "서울",
+      "address": "서울시 중구 을지로4가 157번지",
+      "dharma_name": "도운",
+      "legal_name": "최두만",
+      "representative": "최두만",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 169,
+      "name": "대한불교정불조계종",
+      "branch": "충북",
+      "address": "충북 음성군 갑곡면 주천리 186번지",
+      "dharma_name": "김창우",
+      "legal_name": "총무원장",
+      "representative": "총무원장",
+      "title": null
+    },
+    {
+      "org_no": 170,
+      "name": "대한불교전통조계종",
+      "branch": "경북",
+      "address": "경북 칠곡군 지천면 낙산리 645",
+      "dharma_name": "능인",
+      "legal_name": "이상용",
+      "representative": "이상용",
+      "title": "종정"
+    },
+    {
+      "org_no": 171,
+      "name": "민족불교광덕종",
+      "branch": "충남",
+      "address": "충남 공주시 의당면 의당로 동현사길 11-40호",
+      "dharma_name": "용아(조아)",
+      "legal_name": "박순홍",
+      "representative": "박순홍",
+      "title": "종정"
+    },
+    {
+      "org_no": 172,
+      "name": "한국불교법륜조계종",
+      "branch": "충남",
+      "address": "충남 공주시 유구읍 문금리 47",
+      "dharma_name": null,
+      "legal_name": "안오갑 지구이:총무원장",
+      "representative": "안오갑 지구이:총무원장",
+      "title": null
+    },
+    {
+      "org_no": 173,
+      "name": "대한불교조동종",
+      "branch": "경기",
+      "address": "경기도 양평군 청운면 삼성1리 216",
+      "dharma_name": "덕용",
+      "legal_name": "법공",
+      "representative": "법공",
+      "title": null
+    },
+    {
+      "org_no": 174,
+      "name": "세계선불교 달마조계종",
+      "branch": "기타",
+      "address": "",
+      "dharma_name": "해운",
+      "legal_name": null,
+      "representative": "해운",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 175,
+      "name": "대한불교월해종",
+      "branch": "서울",
+      "address": "서울 성북구 동소문동1가 45-1",
+      "dharma_name": "혜자",
+      "legal_name": "권혁경",
+      "representative": "권혁경",
+      "title": "종정대행"
+    },
+    {
+      "org_no": 176,
+      "name": "(사)국제불교 가섭조계종",
+      "branch": "경북",
+      "address": "경북 포항시 연일읍 달전리 산66-1",
+      "dharma_name": "일형",
+      "legal_name": "정기한",
+      "representative": "정기한",
+      "title": "종정"
+    },
+    {
+      "org_no": 177,
+      "name": "(사)대한불교삼승종",
+      "branch": "경기",
+      "address": "경기도 남양주시 화도읍 월산리 563-2",
+      "dharma_name": "일운",
+      "legal_name": "신준열",
+      "representative": "신준열",
+      "title": "종정대행"
+    },
+    {
+      "org_no": 178,
+      "name": "한국불교효예조계종",
+      "branch": "경기",
+      "address": "경기도 안성시 공도읍 진사리 643안성공도우림루미아트 104-1104",
+      "dharma_name": null,
+      "legal_name": "유창진",
+      "representative": "유창진",
+      "title": "대표"
+    },
+    {
+      "org_no": 179,
+      "name": "대한불교다산조계종",
+      "branch": "경기",
+      "address": "경기도 평택시 비전동 748-1LG세르빌 2층 102",
+      "dharma_name": null,
+      "legal_name": "유정호",
+      "representative": "유정호",
+      "title": "대표"
+    },
+    {
+      "org_no": 180,
+      "name": "한국연합불교조계종",
+      "branch": "부산",
+      "address": "부산진구 범전동 71-101",
+      "dharma_name": "원각",
+      "legal_name": "김현식",
+      "representative": "김현식",
+      "title": "총무원장"
+    },
+    {
+      "org_no": 181,
+      "name": "대한불교 불광선교종",
+      "branch": "충북",
+      "address": "충북 청주시 흥덕구 서촌동 636번지",
+      "dharma_name": "정주",
+      "legal_name": "김충한",
+      "representative": "김충한",
+      "title": null
+    },
+    {
+      "org_no": 182,
+      "name": "대한불교 남북평화통일협력종",
+      "branch": "경기",
+      "address": "경기도 파주시 문산읍 마정4리 117번지",
+      "dharma_name": "일선",
+      "legal_name": "윤동암",
+      "representative": "윤동암",
+      "title": "종정"
+    },
+    {
+      "org_no": 183,
+      "name": "(사)대원불교조계종",
+      "branch": "경남",
+      "address": "경남 양산시 주진로 205호",
+      "dharma_name": "청암",
+      "legal_name": "김정현",
+      "representative": "김정현",
+      "title": "종정"
+    },
+    {
+      "org_no": 184,
+      "name": "재단법인 세계불교법왕청 평화재단 세계불교일붕법왕종",
+      "branch": "경기",
+      "address": "경기도 용인시 처인구 원삼면 후평로 113-10(선다원)",
+      "dharma_name": null,
+      "legal_name": "초대종정 세계불교",
+      "representative": "초대종정 세계불교",
+      "title": null
+    }
+  ]
+}

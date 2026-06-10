@@ -30,8 +30,23 @@ public class SecurityConfig {
      * — 토큰 없이 자격 증명만 보내는 엔드포인트이므로, 메인 체인의 {@code .authenticated()}에 걸리면 401이 난다.
      * — 만료된 Bearer가 붙어 있어도 이 체인에서는 검증하지 않는다.
      */
+    /**
+     * 공개 API: JWT 리소스 서버를 타지 않는다.
+     * (만료/잘못된 Bearer가 붙어도 401/403이 나지 않도록 메인 체인과 분리)
+     */
     @Bean
     @Order(1)
+    SecurityFilterChain publicEndpointsWithoutJwt(HttpSecurity http) throws Exception {
+        http.securityMatcher("/api/public/**")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .cors(Customizer.withDefaults());
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain authEndpointsWithoutJwt(HttpSecurity http) throws Exception {
         http.securityMatcher("/api/auth/**")
                 .csrf(csrf -> csrf.disable())
@@ -42,7 +57,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(2)
+    @Order(3)
     SecurityFilterChain mainSecurityFilterChain(HttpSecurity http, AppProperties props) throws Exception {
         boolean supabaseConfigured = isSupabaseConfigured(props);
 
