@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { resolveSiteImage, type SiteImageId } from '../data/site-images';
+import { useSiteImageResolved } from '../cms/hooks';
+import type { SiteImageId } from '../data/site-images';
 
 interface ImageSlotProps {
   id: SiteImageId;
@@ -7,9 +8,9 @@ interface ImageSlotProps {
   style?: CSSProperties;
 }
 
-/** 사이트 이미지 슬롯. `site-images.ts`에서 src를 지정하면 실제 이미지로 교체됩니다. */
+/** 사이트 이미지 슬롯 — 어드민 CMS·기본값(`site-images.ts`)을 반영합니다. */
 export function ImageSlot({ id, className = '', style }: ImageSlotProps) {
-  const { src, alt } = resolveSiteImage(id);
+  const { src, alt } = useSiteImageResolved(id);
   return (
     <img
       src={src}

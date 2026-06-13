@@ -19,6 +19,8 @@ public class CmsDocumentService {
     public static final String KEY_FOUNDATION = "foundation";
     public static final String KEY_SPONSORS = "sponsors";
     public static final String KEY_TRAINING = "training";
+    public static final String KEY_SITE_IMAGES = "site_images";
+    public static final String KEY_FOOTER = "footer";
 
     private final CmsDocumentRepository repo;
     private final ObjectMapper mapper;

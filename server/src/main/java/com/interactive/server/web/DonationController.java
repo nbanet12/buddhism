@@ -3,7 +3,6 @@ package com.interactive.server.web;
 import com.interactive.server.domain.Donation;
 import com.interactive.server.repo.DonationRepository;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -23,8 +22,9 @@ public class DonationController {
 
     @PostMapping
     public Donation create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateDonationRequest req) {
-        UUID userId = safeUuid(jwt.getSubject());
-        Donation donation = new Donation(userId, req.amount());
+        UUID userId = jwt != null ? safeUuidOrNull(jwt.getSubject()) : null;
+        long amount = req.amount() != null && req.amount() > 0 ? req.amount() : 0L;
+        Donation donation = new Donation(userId, amount);
         donation.setCurrency(req.currency());
         donation.setMethod(req.method());
         donation.setNote(req.note());
@@ -38,18 +38,26 @@ public class DonationController {
     }
 
     private static UUID safeUuid(String s) {
+        UUID id = safeUuidOrNull(s);
+        if (id == null) {
+            throw new IllegalArgumentException("user id must be UUID (JWT sub)");
+        }
+        return id;
+    }
+
+    private static UUID safeUuidOrNull(String s) {
+        if (s == null || s.isBlank()) return null;
         try {
             return UUID.fromString(s);
         } catch (Exception e) {
-            throw new IllegalArgumentException("user id must be UUID (JWT sub)");
+            return null;
         }
     }
 
     public record CreateDonationRequest(
-            @Min(1000) long amount,
+            Long amount,
             @NotBlank String currency,
             String method,
             String note
     ) {}
 }
-

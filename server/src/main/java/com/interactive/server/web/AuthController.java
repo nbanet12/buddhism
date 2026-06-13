@@ -42,14 +42,17 @@ public class AuthController {
     @PostMapping(value = "/signup", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public Map<String, Object> signUpForm(
             @RequestParam("email") @Email @NotBlank String email,
-            @RequestParam("password") @NotBlank String password) {
-        return signUpInternal(new SupabaseAuthService.SignUpRequest(email.trim(), password));
+            @RequestParam("password") @NotBlank String password,
+            @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "marketingConsent", required = false) Boolean marketingConsent) {
+        return signUpInternal(new SupabaseAuthService.SignUpRequest(email.trim(), password, name, marketingConsent));
     }
 
     private Map<String, Object> signUpInternal(SupabaseAuthService.SignUpRequest req) {
         Map<String, Object> res = supabase.signUp(req);
 
-        // 가능한 경우: Supabase 응답 user.id를 app DB 프로필로 미러링
+        // 가능한 경우: Supabase 응답 user.id를 app DB 프로필로 미러링한다.
+        // 신규 가입자는 항상 일반 회원(USER)으로 생성한다.
         Object userObj = res.get("user");
         if (userObj instanceof Map<?, ?> userMap) {
             Object id = userMap.get("id");
@@ -57,7 +60,14 @@ public class AuthController {
             if (id instanceof String idStr && email instanceof String emailStr) {
                 try {
                     UUID uid = UUID.fromString(idStr);
-                    profiles.findById(uid).orElseGet(() -> profiles.save(new UserProfile(uid, emailStr)));
+                    profiles.findById(uid).orElseGet(() -> {
+                        UserProfile profile = new UserProfile(uid, emailStr);
+                        profile.setRole("USER");
+                        if (req.name() != null && !req.name().isBlank()) {
+                            profile.setDisplayName(req.name().trim());
+                        }
+                        return profiles.save(profile);
+                    });
                 } catch (IllegalArgumentException ignored) {
                     // UUID가 아니면 생략
                 }
@@ -100,11 +110,22 @@ public class AuthController {
     @GetMapping("/me")
     public Map<String, Object> me(@AuthenticationPrincipal Jwt jwt) {
         if (jwt == null) return Map.of("authenticated", false);
+        String email = jwt.getClaimAsString("email");
+        String displayName = null;
+        try {
+            UUID uid = UUID.fromString(jwt.getSubject());
+            displayName = profiles.findById(uid).map(UserProfile::getDisplayName).orElse(null);
+            if (email == null || email.isBlank()) {
+                email = profiles.findById(uid).map(UserProfile::getEmail).orElse(null);
+            }
+        } catch (IllegalArgumentException ignored) {
+            // sub가 UUID가 아니면 JWT 클레임만 사용
+        }
         return Map.of(
                 "authenticated", true,
                 "sub", jwt.getSubject(),
-                "email", jwt.getClaimAsString("email"),
-                "claims", jwt.getClaims()
+                "email", email != null ? email : "",
+                "displayName", displayName != null ? displayName : ""
         );
     }
 }

@@ -55,7 +55,7 @@ export function legacyHashToPath(hashRoute: string): string | null {
   return null;
 }
 
-export type AppSection = '' | 'concept' | 'join' | 'support' | 'login' | 'signup' | 'admin';
+export type AppSection = '' | 'concept' | 'join' | 'support' | 'login' | 'signup' | 'terms' | 'privacy' | 'admin';
 
 export function sectionForPath(pathname: string): AppSection {
   const path = normalizePathname(pathname);
@@ -64,6 +64,8 @@ export function sectionForPath(pathname: string): AppSection {
   if (path === '/support') return 'support';
   if (path === '/login') return 'login';
   if (path === '/signup') return 'signup';
+  if (path === '/terms') return 'terms';
+  if (path === '/privacy') return 'privacy';
   if (path === '/admin' || path.startsWith('/admin/')) return 'admin';
   return 'concept';
 }

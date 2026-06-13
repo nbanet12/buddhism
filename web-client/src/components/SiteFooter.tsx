@@ -1,43 +1,66 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useFooter } from '../cms/hooks';
+import { FOOTER_DIRECTIONS_LABEL } from '../data/directions-map';
+import { DirectionsModal } from './DirectionsModal';
 import { DboaLogo } from './DboaLogo';
-import { DBOA_FOOTER, DBOA_ORG } from '../data/dboa';
 
 export function SiteFooter() {
-  const links = ['개인정보처리방침', '이용약관', '이메일무단수집거부', '오시는 길'];
+  const footer = useFooter();
+  const [directionsOpen, setDirectionsOpen] = useState(false);
 
   return (
     <footer className="site-footer">
       <div className="site-footer-brand">
         <DboaLogo className="site-footer-logo" />
-        <span className="mono site-footer-en">{DBOA_ORG.nameEn}</span>
+        <span className="mono site-footer-en">{footer.nameEn}</span>
         <h2 className="site-footer-title">
-          <span className="site-footer-entity">{DBOA_ORG.nameKo.slice(0, 4)}</span>
-          <span className="site-footer-org">{DBOA_ORG.nameKo.slice(4)}</span>
+          <span className="site-footer-entity">{footer.nameLine1}</span>
+          <span className="site-footer-org">{footer.nameLine2}</span>
         </h2>
       </div>
 
       <div className="site-footer-info">
         <div>
-          <p>{DBOA_FOOTER.address}</p>
+          <p>{footer.address}</p>
           <p>
-            {DBOA_FOOTER.phone} · 이메일 {DBOA_FOOTER.email}
+            {footer.phone} · 이메일 {footer.email}
           </p>
         </div>
         <div>
-          <p>{DBOA_FOOTER.registration}</p>
+          <p>{footer.registration}</p>
           <p>
-            설립 {DBOA_ORG.founded}년 · {DBOA_ORG.legalStatus} · Copyright {new Date().getFullYear()}{' '}
-            {DBOA_ORG.abbr}
+            설립 {footer.foundedYear}년 · {footer.legalStatus} · Copyright {new Date().getFullYear()}{' '}
+            {footer.abbr}
           </p>
         </div>
       </div>
 
       <nav className="site-footer-links" aria-label="푸터 링크">
-        {links.map((link) => (
-          <button key={link} type="button">
-            {link}
-          </button>
-        ))}
+        {footer.links.map((link) =>
+          link.path ? (
+            <Link key={link.label} to={link.path}>
+              {link.label}
+            </Link>
+          ) : (
+            <button
+              key={link.label}
+              type="button"
+              onClick={() => {
+                if (link.label === FOOTER_DIRECTIONS_LABEL) setDirectionsOpen(true);
+              }}
+            >
+              {link.label}
+            </button>
+          ),
+        )}
       </nav>
+
+      <DirectionsModal
+        open={directionsOpen}
+        onClose={() => setDirectionsOpen(false)}
+        address={footer.address}
+      />
     </footer>
   );
 }

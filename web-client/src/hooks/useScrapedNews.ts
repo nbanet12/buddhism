@@ -14,17 +14,25 @@ const EMPTY_LIST: ScrapedNewsListResult = {
   total: 0,
 };
 
+const SEARCH_DEBOUNCE_MS = 320;
+
 export function useScrapedNewsList(page: number, query: string) {
   const [data, setData] = useState<ScrapedNewsListResult>(EMPTY_LIST);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [debouncedQuery, setDebouncedQuery] = useState(query);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query), SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    fetchScrapedNewsList(page, PRESS_PAGE_SIZE, query)
+    fetchScrapedNewsList(page, PRESS_PAGE_SIZE, debouncedQuery)
       .then((result) => {
         if (!cancelled) setData(result);
       })
@@ -41,7 +49,7 @@ export function useScrapedNewsList(page: number, query: string) {
     return () => {
       cancelled = true;
     };
-  }, [page, query]);
+  }, [page, debouncedQuery]);
 
   return { data, loading, error };
 }

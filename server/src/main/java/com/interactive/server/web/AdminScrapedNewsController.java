@@ -28,10 +28,12 @@ public class AdminScrapedNewsController {
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "30") int size,
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) String q
     ) {
         requireAdmin(jwt);
-        return news.adminList(page, size, q);
+        String query = resolveSearchQuery(search, q);
+        return news.adminList(page, size, query);
     }
 
     @GetMapping("/{id}")
@@ -70,6 +72,16 @@ public class AdminScrapedNewsController {
         if (jwt == null || !guard.isAdmin(jwt)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "관리자만 접근할 수 있습니다.");
         }
+    }
+
+    private static String resolveSearchQuery(String search, String legacyQ) {
+        if (search != null && !search.isBlank()) {
+            return search.trim();
+        }
+        if (legacyQ != null && !legacyQ.isBlank()) {
+            return legacyQ.trim();
+        }
+        return null;
     }
 
     public record PressArticleUpsertRequest(

@@ -22,11 +22,13 @@ import {
   type ConceptNavId,
 } from './data/concept';
 import { useActiveSection } from './hooks/useActiveSection';
+import { useSiteImagesHydration } from './cms/hooks';
 import { usePageSeo } from './hooks/usePageSeo';
 import { legacyHashToPath, pathForNav, sectionForPath } from './lib/routes';
 import { computeTrackProgress } from './hooks/useScrollProgress';
 import { AdminShell } from './admin/AdminShell';
 import { LoginPage, SignupPage } from './pages/AuthPages';
+import { LegalPage } from './pages/LegalPage';
 import { ConceptPage } from './pages/ConceptPage';
 import { LayoutPage, LAYOUT_SECTIONS } from './pages/LayoutPage';
 import { MembershipJoinPage } from './pages/MembershipJoinPage';
@@ -243,6 +245,7 @@ export default function App() {
   const active = useActiveSection(currentRoute === '' ? LAYOUT_SECTIONS.length : 0);
 
   usePageSeo(pathname);
+  useSiteImagesHydration();
 
   useEffect(() => {
     const onScroll = () => {
@@ -342,7 +345,9 @@ export default function App() {
       currentRoute === 'join' ||
       currentRoute === 'support' ||
       currentRoute === 'login' ||
-      currentRoute === 'signup');
+      currentRoute === 'signup' ||
+      currentRoute === 'terms' ||
+      currentRoute === 'privacy');
   const headerPage = getConceptHeaderPage(visiblePathname);
 
   const navigateConcept = (page: ConceptNavId) => {
@@ -379,7 +384,17 @@ export default function App() {
           </>
         ) : currentRoute === 'signup' ? (
           <>
-            <SignupPage onNavigate={navigateConcept} />
+            <SignupPage onNavigate={navigateConcept} onLoggedIn={() => navigateConcept('intro')} />
+            <SiteFooter />
+          </>
+        ) : currentRoute === 'terms' ? (
+          <>
+            <LegalPage docId="terms" />
+            <SiteFooter />
+          </>
+        ) : currentRoute === 'privacy' ? (
+          <>
+            <LegalPage docId="privacy" />
             <SiteFooter />
           </>
         ) : currentRoute === 'admin' ? (

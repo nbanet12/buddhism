@@ -53,18 +53,20 @@ function useTrackProgress() {
 
 function CoverScene() {
   return (
-    <div className="hero-grid">
+    <div className="hero-grid hero-grid--text-only">
       <div className="hero-copy">
         <span className="hero-eyebrow mono">{DBOA_HERO.eyebrow}</span>
-        <h1 className="hero-title">{DBOA_HERO.title}</h1>
+        <h1 className="hero-title hero-title--oneline">{DBOA_HERO.title}</h1>
         <p className="hero-lead">{DBOA_HERO.lead}</p>
         <p className="hero-side">{DBOA_HERO.body}</p>
       </div>
+      {/* 상단 히어로 이미지 — 임시 비표시
       <div className="hero-visual">
         <TiltCard className="hero-visual-card">
           <ImageSlot id="hero.cover" style={{ height: '100%', width: '100%', objectFit: 'cover' }} />
         </TiltCard>
       </div>
+      */}
       <div className="hero-foot">
         <span className="mono">설립 {DBOA_ORG.founded}</span>
         <span className="mono">{DBOA_ORG.memberOrders} 종단 · 문화단체 참여</span>
@@ -451,8 +453,8 @@ function HeritageSceneInteractive() {
                 <ImageSlot id={card.imageId} style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover' }} />
                 <div className="gal-meta">
                   <span className="mono">{card.tag}</span>
-                  <h3 style={{ fontFamily: 'Fraunces, serif', fontWeight: 400, fontSize: 28, lineHeight: 1.15, marginTop: 10 }}>{card.title}</h3>
-                  <p style={{ fontFamily: 'Inter, sans-serif', fontSize: 13, lineHeight: 1.55, color: 'var(--ink-2)', marginTop: 8 }}>{card.body}</p>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
                 </div>
               </article>
             );
@@ -651,18 +653,16 @@ function JoinScene() {
           <p className="section-lead">{DBOA_SECTION_COPY.contact.tagline}</p>
         </div>
       </header>
-      <div className="index-list" style={{ flex: simpleScroll ? undefined : 1, overflow: simpleScroll ? 'visible' : 'hidden' }}>
+      <div className="index-list" style={{ flex: simpleScroll ? undefined : 1 }}>
         {rows.map((row) => (
           <div
             className="index-row"
             key={row.n}
-            role={row.href ? 'link' : undefined}
-            tabIndex={row.href ? 0 : undefined}
-            onClick={() => {
-              if (row.href) goHref(row.href);
-            }}
+            role="link"
+            tabIndex={0}
+            onClick={() => goHref(row.href)}
             onKeyDown={(event) => {
-              if (row.href && (event.key === 'Enter' || event.key === ' ')) {
+              if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 goHref(row.href);
               }

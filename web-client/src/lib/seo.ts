@@ -77,6 +77,24 @@ export function seoForPathname(pathname: string): SeoMeta {
     };
   }
 
+  if (path === '/terms') {
+    return {
+      title: pageTitle('이용약관'),
+      description: `${SITE_NAME} 웹사이트 이용약관.`,
+      path: '/terms',
+      heading: '이용약관',
+    };
+  }
+
+  if (path === '/privacy') {
+    return {
+      title: pageTitle('개인정보 처리방침'),
+      description: `${SITE_NAME} 개인정보 처리방침.`,
+      path: '/privacy',
+      heading: '개인정보 처리방침',
+    };
+  }
+
   if (path === '/admin' || path.startsWith('/admin/')) {
     return {
       title: pageTitle('관리자'),

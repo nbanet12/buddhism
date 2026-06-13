@@ -7,6 +7,8 @@ import com.interactive.server.repo.CalendarEventRepository;
 import com.interactive.server.repo.MemberOrganizationRepository;
 import com.interactive.server.service.BoardPostService;
 import com.interactive.server.service.CmsDocumentService;
+import com.interactive.server.service.LeadershipService;
+import com.interactive.server.service.LeadershipService.LeadershipPayload;
 import com.interactive.server.service.ScrapedNewsService;
 import com.interactive.server.web.dto.ScrapedNewsDetailResponse;
 import com.interactive.server.web.dto.ScrapedNewsListResponse;
@@ -30,19 +32,22 @@ public class PublicController {
     private final CalendarEventRepository calendarEvents;
     private final CmsDocumentService cmsDocuments;
     private final ScrapedNewsService scrapedNews;
+    private final LeadershipService leadership;
 
     public PublicController(
             MemberOrganizationRepository memberOrganizations,
             BoardPostService boardPosts,
             CalendarEventRepository calendarEvents,
             CmsDocumentService cmsDocuments,
-            ScrapedNewsService scrapedNews
+            ScrapedNewsService scrapedNews,
+            LeadershipService leadership
     ) {
         this.memberOrganizations = memberOrganizations;
         this.boardPosts = boardPosts;
         this.calendarEvents = calendarEvents;
         this.cmsDocuments = cmsDocuments;
         this.scrapedNews = scrapedNews;
+        this.leadership = leadership;
     }
 
     @GetMapping("/health")
@@ -102,13 +107,29 @@ public class PublicController {
         return cmsDocuments.getJson(CmsDocumentService.KEY_TRAINING);
     }
 
+    @GetMapping("/site-images")
+    public JsonNode siteImages() {
+        return cmsDocuments.getJson(CmsDocumentService.KEY_SITE_IMAGES);
+    }
+
+    @GetMapping("/footer")
+    public JsonNode footer() {
+        return cmsDocuments.getJson(CmsDocumentService.KEY_FOOTER);
+    }
+
+    @GetMapping("/leadership")
+    public LeadershipPayload leadership() {
+        return leadership.getPayload();
+    }
+
     @GetMapping("/scraped-news")
     public ScrapedNewsListResponse listScrapedNews(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) String q
     ) {
-        return scrapedNews.list(page, size, q);
+        return scrapedNews.list(page, size, resolveSearchQuery(search, q));
     }
 
     @GetMapping("/scraped-news/{displayNo}")
@@ -144,5 +165,15 @@ public class PublicController {
                     org.getActivities()
             );
         }
+    }
+
+    private static String resolveSearchQuery(String search, String legacyQ) {
+        if (search != null && !search.isBlank()) {
+            return search.trim();
+        }
+        if (legacyQ != null && !legacyQ.isBlank()) {
+            return legacyQ.trim();
+        }
+        return null;
     }
 }

@@ -26,4 +26,17 @@ public final class SupabaseUrls {
         }
         return normalizedProjectRoot.replaceAll("/+$", "") + "/auth/v1/.well-known/jwks.json";
     }
+
+    /** PostgREST REST API 베이스 ({@code .../rest/v1/}) */
+    public static String restV1Base(String url) {
+        String root = normalizeProjectUrl(url);
+        if (root == null || root.isBlank()) return "";
+        return root.replaceAll("/+$", "") + "/rest/v1/";
+    }
+
+    /** PostgREST 필터 값 — {@code +}, {@code :} 등이 URL에서 깨지지 않도록 따옴표 처리 */
+    public static String postgrestQuoted(String value) {
+        if (value == null) return "\"\"";
+        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
 }

@@ -7,7 +7,11 @@ import { InstitutionsAdminPage } from './pages/InstitutionsAdminPage';
 import { PressAdminPage } from './pages/PressAdminPage';
 import { MembersAdminPage } from './pages/MembersAdminPage';
 import { DashboardPage, DonationsPage, InquiriesPage, UsersPage, type AdminOverviewPayload } from './pages/OpsAdminPages';
+import { LeadershipAdminPage } from './pages/LeadershipAdminPage';
+import { MembershipInquiriesAdminPage } from './pages/MembershipInquiriesAdminPage';
+import { TrainingInquiriesAdminPage } from './pages/TrainingInquiriesAdminPage';
 import { SiteImagesAdminPage } from './pages/SiteImagesAdminPage';
+import { FooterAdminPage } from './pages/FooterAdminPage';
 import { TrainingAdminPage } from './pages/TrainingAdminPage';
 import './admin-shell.css';
 
@@ -17,11 +21,15 @@ export type AdminTab =
   | 'news'
   | 'administration'
   | 'members'
+  | 'leadership'
   | 'institutions'
   | 'training'
   | 'images'
+  | 'footer'
   | 'users'
   | 'inquiries'
+  | 'membershipInquiries'
+  | 'trainingInquiries'
   | 'donations';
 
 const TAB_PATHS: Record<AdminTab, string> = {
@@ -30,11 +38,15 @@ const TAB_PATHS: Record<AdminTab, string> = {
   news: '/admin/news',
   administration: '/admin/administration',
   members: '/admin/members',
+  leadership: '/admin/leadership',
   institutions: '/admin/institutions',
   training: '/admin/training',
   images: '/admin/images',
+  footer: '/admin/footer',
   users: '/admin/users',
   inquiries: '/admin/inquiries',
+  membershipInquiries: '/admin/membership-inquiries',
+  trainingInquiries: '/admin/training-inquiries',
   donations: '/admin/donations',
 };
 
@@ -60,6 +72,8 @@ const NAV_GROUPS: NavGroup[] = [
       { tab: 'dashboard', label: '대시보드' },
       { tab: 'users', label: '사용자' },
       { tab: 'inquiries', label: '민원' },
+      { tab: 'membershipInquiries', label: '가입 문의' },
+      { tab: 'trainingInquiries', label: '수강 문의' },
       { tab: 'donations', label: '후원' },
     ],
   },
@@ -75,6 +89,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: '조직',
     items: [
       { tab: 'members', label: '회원단체' },
+      { tab: 'leadership', label: '조직·임원' },
       { tab: 'institutions', label: '부설기관' },
     ],
   },
@@ -83,6 +98,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { tab: 'training', label: '교육·수련' },
       { tab: 'images', label: '사이트 이미지' },
+      { tab: 'footer', label: '푸터' },
     ],
   },
 ];
@@ -194,14 +210,18 @@ export function AdminShell({
         {tab === 'dashboard' ? <DashboardPage data={opsData} /> : null}
         {tab === 'users' ? <UsersPage data={opsData} /> : null}
         {tab === 'inquiries' ? <InquiriesPage data={opsData} /> : null}
+        {tab === 'membershipInquiries' ? <MembershipInquiriesAdminPage /> : null}
+        {tab === 'trainingInquiries' ? <TrainingInquiriesAdminPage /> : null}
         {tab === 'donations' ? <DonationsPage data={opsData} /> : null}
         {tab === 'press' ? <PressAdminPage /> : null}
         {tab === 'news' ? <BoardAdminPage kind="news" /> : null}
         {tab === 'administration' ? <BoardAdminPage kind="administration" /> : null}
         {tab === 'members' ? <MembersAdminPage /> : null}
+        {tab === 'leadership' ? <LeadershipAdminPage /> : null}
         {tab === 'institutions' ? <InstitutionsAdminPage /> : null}
         {tab === 'training' ? <TrainingAdminPage /> : null}
         {tab === 'images' ? <SiteImagesAdminPage /> : null}
+        {tab === 'footer' ? <FooterAdminPage /> : null}
       </main>
     </div>
   );

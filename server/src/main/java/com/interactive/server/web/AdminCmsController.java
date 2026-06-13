@@ -56,6 +56,30 @@ public class AdminCmsController {
         return documents.saveJson(CmsDocumentService.KEY_TRAINING, body);
     }
 
+    @GetMapping("/site-images")
+    public JsonNode siteImages(@AuthenticationPrincipal Jwt jwt) {
+        requireAdmin(jwt);
+        return documents.getJson(CmsDocumentService.KEY_SITE_IMAGES);
+    }
+
+    @PutMapping("/site-images")
+    public JsonNode updateSiteImages(@AuthenticationPrincipal Jwt jwt, @RequestBody JsonNode body) {
+        requireAdmin(jwt);
+        return documents.saveJson(CmsDocumentService.KEY_SITE_IMAGES, body);
+    }
+
+    @GetMapping("/footer")
+    public JsonNode footer(@AuthenticationPrincipal Jwt jwt) {
+        requireAdmin(jwt);
+        return documents.getJson(CmsDocumentService.KEY_FOOTER);
+    }
+
+    @PutMapping("/footer")
+    public JsonNode updateFooter(@AuthenticationPrincipal Jwt jwt, @RequestBody JsonNode body) {
+        requireAdmin(jwt);
+        return documents.saveJson(CmsDocumentService.KEY_FOOTER, body);
+    }
+
     private void requireAdmin(Jwt jwt) {
         if (jwt == null || !guard.isAdmin(jwt)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "관리자만 접근할 수 있습니다.");

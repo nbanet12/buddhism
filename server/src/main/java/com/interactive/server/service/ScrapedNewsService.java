@@ -3,6 +3,7 @@ package com.interactive.server.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.interactive.server.config.AppProperties;
+import com.interactive.server.config.SupabaseUrls;
 import com.interactive.server.web.dto.JsonNodes;
 import com.interactive.server.web.dto.ScrapedNewsDetailResponse;
 import com.interactive.server.web.dto.ScrapedNewsImageResponse;
@@ -18,9 +19,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +56,6 @@ public class ScrapedNewsService {
 
     private ScrapedNewsListResponse listInternal(int safePage, int safeSize, String query) {
         int offset = (safePage - 1) * safeSize;
-        Map<String, Integer> displayNoById = buildDisplayNoById();
 
         UriComponentsBuilder uri = UriComponentsBuilder
                 .fromUriString(restBase() + TABLE_ARTICLES)
@@ -67,19 +67,19 @@ public class ScrapedNewsService {
 
         String q = query == null ? "" : query.trim();
         if (!q.isEmpty()) {
-            String pattern = "*" + q.replace("*", "") + "*";
-            uri.queryParam("or", "(title.ilike." + pattern + ",description.ilike." + pattern + ")");
+            uri.queryParam("or", postgrestTextSearchOr(q));
         }
 
-        PageResult pageResult = getJsonPage(uri.build(true).toUri(), offset, offset + safeSize - 1);
+        PageResult pageResult = getJsonPage(postgrestUri(uri), offset, offset + safeSize - 1);
         JsonNode rows = pageResult.rows();
         long total = pageResult.total();
         List<ScrapedNewsSummaryResponse> items = new ArrayList<>();
         if (rows.isArray()) {
+            int index = 0;
             for (JsonNode row : rows) {
-                String id = normalizeArticleId(JsonNodes.text(row, "id"));
-                int displayNo = displayNoById.getOrDefault(id, 0);
+                int displayNo = total > 0 ? (int) (total - offset - index) : 0;
                 items.add(ScrapedNewsSummaryResponse.from(row, displayNo));
+                index++;
             }
         }
 
@@ -93,12 +93,12 @@ public class ScrapedNewsService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기사를 찾을 수 없습니다.");
         }
 
-        List<String> orderedIds = listAllArticleIdsOrderedAsc();
-        if (displayNo > orderedIds.size()) {
+        String articleId = findArticleIdByDisplayNo(displayNo);
+        if (articleId == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기사를 찾을 수 없습니다.");
         }
 
-        return getByArticleId(orderedIds.get(displayNo - 1), displayNo);
+        return getByArticleId(articleId, displayNo);
     }
 
     public boolean isConfigured() {
@@ -121,9 +121,7 @@ public class ScrapedNewsService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "기사 ID가 필요합니다.");
         }
         String normalizedId = normalizeArticleId(id);
-        Map<String, Integer> displayNoById = buildDisplayNoById();
-        int displayNo = displayNoById.getOrDefault(normalizedId, 0);
-        return getByArticleId(normalizedId, displayNo);
+        return getByArticleId(normalizedId, resolveDisplayNoForArticle(normalizedId));
     }
 
     public ScrapedNewsDetailResponse createSiteArticle(PressArticlePayload payload) {
@@ -204,16 +202,16 @@ public class ScrapedNewsService {
     ) {}
 
     private ScrapedNewsDetailResponse getByArticleId(String articleId, int displayNo) {
-        URI uri = UriComponentsBuilder
-                .fromUriString(restBase() + TABLE_ARTICLES)
-                .queryParam("select", detailSelect())
-                .queryParam("source", SOURCES_FILTER)
-                .queryParam("id", "eq." + articleId)
-                .queryParam("limit", 1)
-                .build(true)
-                .toUri();
-
-        JsonNode rows = getJsonPage(uri, 0, 0).rows();
+        JsonNode rows = getJsonPage(
+                postgrestUri(UriComponentsBuilder
+                        .fromUriString(restBase() + TABLE_ARTICLES)
+                        .queryParam("select", detailSelect())
+                        .queryParam("source", SOURCES_FILTER)
+                        .queryParam("id", "eq." + articleId)
+                        .queryParam("limit", 1)),
+                0,
+                0
+        ).rows();
         if (!rows.isArray() || rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "기사를 찾을 수 없습니다.");
         }
@@ -223,51 +221,62 @@ public class ScrapedNewsService {
         return ScrapedNewsDetailResponse.from(article, images, displayNo);
     }
 
-    private Map<String, Integer> buildDisplayNoById() {
-        List<String> orderedIds = listAllArticleIdsOrderedAsc();
-        Map<String, Integer> map = new HashMap<>();
-        for (int i = 0; i < orderedIds.size(); i++) {
-            map.put(orderedIds.get(i), i + 1);
+    private String findArticleIdByDisplayNo(int displayNo) {
+        int offset = displayNo - 1;
+        JsonNode rows = getJsonPage(
+                postgrestUri(UriComponentsBuilder
+                        .fromUriString(restBase() + TABLE_ARTICLES)
+                        .queryParam("select", "id")
+                        .queryParam("source", SOURCES_FILTER)
+                        .queryParam("order", "published_at.asc.nullslast,source_idxno.asc")
+                        .queryParam("limit", 1)
+                        .queryParam("offset", offset)),
+                offset,
+                offset
+        ).rows();
+        if (!rows.isArray() || rows.isEmpty()) {
+            return null;
         }
-        return map;
+        return normalizeArticleId(JsonNodes.text(rows.get(0), "id"));
     }
 
-    private List<String> listAllArticleIdsOrderedAsc() {
-        final int batchSize = 1000;
-        List<String> ids = new ArrayList<>();
-        int offset = 0;
-
-        while (offset < 50_000) {
-            URI uri = UriComponentsBuilder
-                    .fromUriString(restBase() + TABLE_ARTICLES)
-                    .queryParam("select", "id")
-                    .queryParam("source", SOURCES_FILTER)
-                    .queryParam("order", "published_at.asc.nullslast,source_idxno.asc")
-                    .queryParam("limit", batchSize)
-                    .queryParam("offset", offset)
-                    .build(true)
-                    .toUri();
-
-            JsonNode rows = getJsonPage(uri, offset, offset + batchSize - 1).rows();
-            if (!rows.isArray() || rows.isEmpty()) {
-                break;
-            }
-
-            int batchCount = 0;
-            for (JsonNode row : rows) {
-                String id = normalizeArticleId(JsonNodes.text(row, "id"));
-                if (id != null && !id.isBlank()) {
-                    ids.add(id);
-                    batchCount++;
-                }
-            }
-            if (batchCount < batchSize) {
-                break;
-            }
-            offset += batchSize;
+    private int resolveDisplayNoForArticle(String articleId) {
+        JsonNode rows = getJsonPage(
+                postgrestUri(UriComponentsBuilder
+                        .fromUriString(restBase() + TABLE_ARTICLES)
+                        .queryParam("select", "published_at,source_idxno")
+                        .queryParam("source", SOURCES_FILTER)
+                        .queryParam("id", "eq." + articleId)
+                        .queryParam("limit", 1)),
+                0,
+                0
+        ).rows();
+        if (!rows.isArray() || rows.isEmpty()) {
+            return 0;
         }
 
-        return ids;
+        JsonNode article = rows.get(0);
+        String publishedAt = JsonNodes.text(article, "published_at");
+        int sourceIdxno = article.path("source_idxno").asInt(0);
+        if (publishedAt == null || publishedAt.isBlank()) {
+            return 0;
+        }
+        return countArticlesBefore(publishedAt, sourceIdxno) + 1;
+    }
+
+    private int countArticlesBefore(String publishedAt, int sourceIdxno) {
+        String ts = SupabaseUrls.postgrestQuoted(publishedAt);
+        String orFilter = "(published_at.lt." + ts
+                + ",and(published_at.eq." + ts + ",source_idxno.lt." + sourceIdxno + "))";
+        return (int) getJsonPage(
+                postgrestUri(UriComponentsBuilder
+                        .fromUriString(restBase() + TABLE_ARTICLES)
+                        .queryParam("select", "id")
+                        .queryParam("source", SOURCES_FILTER)
+                        .queryParam("or", orFilter)),
+                0,
+                0
+        ).total();
     }
 
     private static String normalizeArticleId(String id) {
@@ -279,15 +288,15 @@ public class ScrapedNewsService {
     private List<ScrapedNewsImageResponse> listImages(String articleId) {
         if (articleId == null || articleId.isBlank()) return List.of();
 
-        URI uri = UriComponentsBuilder
-                .fromUriString(restBase() + TABLE_IMAGES)
-                .queryParam("select", "url,role,alt,sort_order")
-                .queryParam("article_id", "eq." + articleId)
-                .queryParam("order", "sort_order.asc")
-                .build(true)
-                .toUri();
-
-        JsonNode rows = getJsonPage(uri, 0, 0).rows();
+        JsonNode rows = getJsonPage(
+                postgrestUri(UriComponentsBuilder
+                        .fromUriString(restBase() + TABLE_IMAGES)
+                        .queryParam("select", "url,role,alt,sort_order")
+                        .queryParam("article_id", "eq." + articleId)
+                        .queryParam("order", "sort_order.asc")),
+                0,
+                0
+        ).rows();
         List<ScrapedNewsImageResponse> images = new ArrayList<>();
         if (rows.isArray()) {
             for (JsonNode row : rows) {
@@ -318,11 +327,29 @@ public class ScrapedNewsService {
             }
             return new PageResult(rows, total);
         } catch (WebClientResponseException e) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_GATEWAY,
-                    "스크랩 뉴스를 불러오지 못했습니다: " + e.getStatusCode().value()
-            );
+            throw supabaseError("스크랩 뉴스를 불러오지 못했습니다", e);
+        } catch (RuntimeException e) {
+            WebClientResponseException wce = unwrapWebClientException(e);
+            if (wce != null) {
+                throw supabaseError("스크랩 뉴스를 불러오지 못했습니다", wce);
+            }
+            throw e;
         }
+    }
+
+    private static WebClientResponseException unwrapWebClientException(Throwable error) {
+        Throwable current = error;
+        while (current != null) {
+            if (current instanceof WebClientResponseException wce) {
+                return wce;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
+    private static URI postgrestUri(UriComponentsBuilder builder) {
+        return builder.encode(StandardCharsets.UTF_8).build().toUri();
     }
 
     private long parseContentRangeTotal(String contentRange) {
@@ -348,9 +375,7 @@ public class ScrapedNewsService {
     }
 
     private String restBase() {
-        String url = props.supabase().url().trim();
-        if (!url.endsWith("/")) url += "/";
-        return url;
+        return SupabaseUrls.restV1Base(props.supabase().url());
     }
 
     private String serviceRoleOrAnon() {
@@ -371,16 +396,16 @@ public class ScrapedNewsService {
     }
 
     private int nextSiteIdxno() {
-        URI uri = UriComponentsBuilder
-                .fromUriString(restBase() + TABLE_ARTICLES)
-                .queryParam("select", "source_idxno")
-                .queryParam("source", "eq." + SOURCE_SITE)
-                .queryParam("order", "source_idxno.desc")
-                .queryParam("limit", 1)
-                .build(true)
-                .toUri();
-
-        JsonNode rows = getJsonPage(uri, 0, 0).rows();
+        JsonNode rows = getJsonPage(
+                postgrestUri(UriComponentsBuilder
+                        .fromUriString(restBase() + TABLE_ARTICLES)
+                        .queryParam("select", "source_idxno")
+                        .queryParam("source", "eq." + SOURCE_SITE)
+                        .queryParam("order", "source_idxno.desc")
+                        .queryParam("limit", 1)),
+                0,
+                0
+        ).rows();
         if (rows.isArray() && !rows.isEmpty()) {
             return rows.get(0).path("source_idxno").asInt(0) + 1;
         }
@@ -445,11 +470,9 @@ public class ScrapedNewsService {
     }
 
     private void patchRow(String table, String id, Map<String, Object> body) {
-        URI uri = UriComponentsBuilder
+        URI uri = postgrestUri(UriComponentsBuilder
                 .fromUriString(restBase() + table)
-                .queryParam("id", "eq." + id)
-                .build(true)
-                .toUri();
+                .queryParam("id", "eq." + id));
         try {
             web.patch()
                     .uri(uri)
@@ -470,11 +493,9 @@ public class ScrapedNewsService {
     }
 
     private void deleteRow(String table, String id) {
-        URI uri = UriComponentsBuilder
+        URI uri = postgrestUri(UriComponentsBuilder
                 .fromUriString(restBase() + table)
-                .queryParam("id", "eq." + id)
-                .build(true)
-                .toUri();
+                .queryParam("id", "eq." + id));
         try {
             web.delete()
                     .uri(uri)
@@ -493,6 +514,21 @@ public class ScrapedNewsService {
                 HttpStatus.BAD_GATEWAY,
                 message + ": " + e.getStatusCode().value()
         );
+    }
+
+    private static String postgrestTextSearchOr(String query) {
+        String pattern = "*" + escapePostgrestLike(query) + "*";
+        String quoted = "\"" + pattern + "\"";
+        return "(title.ilike." + quoted + ",description.ilike." + quoted + ",subheading.ilike." + quoted + ")";
+    }
+
+    private static String escapePostgrestLike(String raw) {
+        return raw
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("*", "\\*")
+                .replace("\"", "\\\"");
     }
 
 }

@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { DBOA_MEMBERSHIP_JOIN } from '../data/dboa';
-import { isLoggedIn, postJson } from '../lib/auth';
+import { useFormUserDefaults } from '../hooks/useFormUserDefaults';
+import { postJson } from '../lib/auth';
 
 const SUPPORT_STEPS = [
   {
@@ -22,36 +23,39 @@ const SUPPORT_STEPS = [
 ] as const;
 
 export function SupportPage() {
+  const userDefaults = useFormUserDefaults();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [field, setField] = useState('문화 교류');
   const [method, setMethod] = useState('regular');
-  const [amount, setAmount] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
-  const loggedIn = isLoggedIn();
+  const [prefilled, setPrefilled] = useState(false);
+
+  useEffect(() => {
+    if (prefilled || (!userDefaults.name && !userDefaults.email && !userDefaults.phone)) return;
+    if (userDefaults.name) setName(userDefaults.name);
+    if (userDefaults.email) setEmail(userDefaults.email);
+    if (userDefaults.phone) setPhone(userDefaults.phone);
+    setPrefilled(true);
+  }, [userDefaults, prefilled]);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!loggedIn) {
+    if (!name.trim() || !phone.trim()) {
       setStatus('error');
-      setError('후원 신청은 로그인 후 이용할 수 있습니다.');
-      return;
-    }
-    const parsedAmount = Number(amount);
-    if (!Number.isFinite(parsedAmount) || parsedAmount < 1000) {
-      setStatus('error');
-      setError('후원 금액을 1,000원 이상 입력해 주세요.');
+      setError('성명과 연락처를 입력해 주세요.');
       return;
     }
     setStatus('loading');
     setError('');
+    const contact = [name.trim(), phone.trim(), email.trim()].filter(Boolean).join(' / ');
     try {
       await postJson('/api/donations', {
-        amount: parsedAmount,
         currency: 'KRW',
         method,
-        note: `[${field}] ${name} / ${phone}`,
+        note: `[${field}] ${contact}`,
       });
       setStatus('done');
     } catch (err) {
@@ -89,11 +93,7 @@ export function SupportPage() {
       <section className="support-apply" aria-labelledby="support-apply-title">
         <header className="support-apply-head">
           <h2 id="support-apply-title">후원 신청</h2>
-          <p>
-            {loggedIn
-              ? '아래 양식을 작성해 주시면 사무국에서 확인 후 연락드립니다.'
-              : '로그인 후 후원 신청을 제출할 수 있습니다.'}
-          </p>
+          <p>아래 양식을 작성해 주시면 사무국에서 확인 후 연락드립니다.</p>
         </header>
 
         <form className="support-form" onSubmit={onSubmit}>
@@ -105,6 +105,7 @@ export function SupportPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+              autoComplete="name"
             />
           </label>
           <label>
@@ -115,6 +116,17 @@ export function SupportPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
+              autoComplete="tel"
+            />
+          </label>
+          <label>
+            이메일
+            <input
+              type="email"
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
             />
           </label>
           <label>
@@ -134,22 +146,6 @@ export function SupportPage() {
               <option value="goods">물품 후원</option>
               <option value="consult">별도 협의</option>
             </select>
-          </label>
-
-          <label className="support-form-amount-field">
-            후원 금액
-            <div className="support-amount-input">
-              <input
-                type="number"
-                min={1000}
-                step={1000}
-                placeholder="직접 입력"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-              />
-              <span className="support-amount-unit">원</span>
-            </div>
           </label>
 
           <div className="support-form-actions">

@@ -1,6 +1,8 @@
 import { deleteJson, getJson, postJson, putJson } from '../lib/auth';
+import { publicGetJson } from '../lib/apiBase';
 import type { ScrapedNewsDetail, ScrapedNewsListResult } from '../lib/scraped-news';
-import type { BoardPost, CalendarEvent, FoundationContent, MemberGroup, TrainingContent } from './types';
+import type { BoardPost, CalendarEvent, FooterContent, FoundationContent, MemberGroup, SiteImageOverride, TrainingContent } from './types';
+import type { SiteImageId } from '../data/site-images';
 import { CMS_CHANGE_EVENT } from './types';
 
 export function notifyCmsChanged(): void {
@@ -10,19 +12,19 @@ export function notifyCmsChanged(): void {
 // ——— Public read ———
 
 export async function fetchPublicNewsPosts(): Promise<BoardPost[]> {
-  return getJson<BoardPost[]>('/api/public/news-posts');
+  return publicGetJson<BoardPost[]>('/api/public/news-posts');
 }
 
 export async function fetchPublicNewsPost(no: number): Promise<BoardPost> {
-  return getJson<BoardPost>(`/api/public/news-posts/${no}`);
+  return publicGetJson<BoardPost>(`/api/public/news-posts/${no}`);
 }
 
 export async function fetchPublicAdministrationPosts(): Promise<BoardPost[]> {
-  return getJson<BoardPost[]>('/api/public/administration-posts');
+  return publicGetJson<BoardPost[]>('/api/public/administration-posts');
 }
 
 export async function fetchPublicAdministrationPost(no: number): Promise<BoardPost> {
-  return getJson<BoardPost>(`/api/public/administration-posts/${no}`);
+  return publicGetJson<BoardPost>(`/api/public/administration-posts/${no}`);
 }
 
 export async function fetchPublicCalendarEvents(): Promise<CalendarEvent[]> {
@@ -38,7 +40,15 @@ export async function fetchPublicSponsors(): Promise<string[]> {
 }
 
 export async function fetchPublicTraining(): Promise<TrainingContent> {
-  return getJson<TrainingContent>('/api/public/training');
+  return publicGetJson<TrainingContent>('/api/public/training');
+}
+
+export async function fetchPublicSiteImages(): Promise<Partial<Record<SiteImageId, SiteImageOverride>>> {
+  return publicGetJson('/api/public/site-images');
+}
+
+export async function fetchPublicFooter(): Promise<FooterContent> {
+  return publicGetJson<FooterContent>('/api/public/footer');
 }
 
 // ——— Admin: board ———
@@ -129,6 +139,28 @@ export async function adminSaveTraining(training: TrainingContent): Promise<Trai
   return result;
 }
 
+export async function adminFetchSiteImages(): Promise<Partial<Record<SiteImageId, SiteImageOverride>>> {
+  return getJson('/api/admin/cms/site-images');
+}
+
+export async function adminSaveSiteImages(
+  images: Partial<Record<SiteImageId, SiteImageOverride>>,
+): Promise<Partial<Record<SiteImageId, SiteImageOverride>>> {
+  const result = await putJson<Partial<Record<SiteImageId, SiteImageOverride>>>('/api/admin/cms/site-images', images);
+  notifyCmsChanged();
+  return result;
+}
+
+export async function adminGetFooter(): Promise<FooterContent> {
+  return getJson<FooterContent>('/api/admin/cms/footer');
+}
+
+export async function adminSaveFooter(footer: FooterContent): Promise<FooterContent> {
+  const result = await putJson<FooterContent>('/api/admin/cms/footer', footer);
+  notifyCmsChanged();
+  return result;
+}
+
 // ——— Admin: member organizations ———
 
 type MemberOrgDto = {
@@ -207,7 +239,7 @@ export type PressArticleInput = {
 
 export async function adminListPressArticles(page = 1, size = 30, q?: string): Promise<ScrapedNewsListResult> {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
-  if (q?.trim()) params.set('q', q.trim());
+  if (q?.trim()) params.set('search', q.trim());
   return getJson<ScrapedNewsListResult>(`/api/admin/press-articles?${params}`);
 }
 

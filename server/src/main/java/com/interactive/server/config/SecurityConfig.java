@@ -10,10 +10,15 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.HttpFirewall;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -34,6 +39,19 @@ public class SecurityConfig {
      * 공개 API: JWT 리소스 서버를 타지 않는다.
      * (만료/잘못된 Bearer가 붙어도 401/403이 나지 않도록 메인 체인과 분리)
      */
+    @Bean
+    WebSecurityCustomizer webSecurityCustomizer(HttpFirewall httpFirewall) {
+        return (web) -> web.httpFirewall(httpFirewall);
+    }
+
+    @Bean
+    HttpFirewall httpFirewall() {
+        StrictHttpFirewall firewall = new StrictHttpFirewall();
+        firewall.setAllowUrlEncodedPercent(true);
+        firewall.setAllowUrlEncodedPeriod(true);
+        return firewall;
+    }
+
     @Bean
     @Order(1)
     SecurityFilterChain publicEndpointsWithoutJwt(HttpSecurity http) throws Exception {
@@ -82,10 +100,26 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/donations", "/api/inquiries").permitAll()
                         .anyRequest().authenticated()
                 )
-                .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+                .oauth2ResourceServer(oauth -> oauth
+                        .bearerTokenResolver(publicAwareBearerTokenResolver())
+                        .jwt(Customizer.withDefaults())
+                )
                 .build();
+    }
+
+    @Bean
+    BearerTokenResolver publicAwareBearerTokenResolver() {
+        DefaultBearerTokenResolver delegate = new DefaultBearerTokenResolver();
+        return request -> {
+            String path = request.getRequestURI();
+            if (path != null && path.startsWith("/api/public/")) {
+                return null;
+            }
+            return delegate.resolve(request);
+        };
     }
 
     @Bean

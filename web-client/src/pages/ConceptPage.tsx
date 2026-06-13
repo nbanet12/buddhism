@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ScrollSection, SimpleScrollSection } from '../components/Primitives';
 import { ScrollLayoutProvider } from '../context/ScrollLayoutContext';
 import { useIsMobileLayout } from '../hooks/useIsMobileLayout';
@@ -17,16 +17,20 @@ import {
 } from '../cms/hooks';
 import type { MemberGroup } from '../cms/types';
 import { CONCEPT_PAGE_CONTENT, type ConceptNavId, type ConceptPageContent, type ConceptPageId, type ConceptSubPageId } from '../data/concept';
-import { TRAINING_ACTIVITY_IMAGES } from '../data/training';
+import { trainingActivitySiteImageId, type SiteImageId } from '../data/site-images';
 import type { TrainingActivityCard } from '../cms/types';
 import { pathForNav } from '../lib/routes';
-import { DBOA_LEADERSHIP, DBOA_PRESS_SOURCE_IDXNO, type LeadershipMember } from '../data/leadership';
+import { DBOA_PRESS_SOURCE_IDXNO } from '../data/leadership';
+import { isAffiliateGroup, leadershipTabLabel, type LeadershipGroupRow } from '../lib/leadership-api';
+import { useLeadership } from '../hooks/useLeadership';
 import { applyPageSeo } from '../hooks/usePageSeo';
+import { useFormUserDefaults } from '../hooks/useFormUserDefaults';
 import { seoForPathname } from '../lib/seo';
 import { NEWS_NOTICE_PAGE_SIZE } from '../data/news-notices';
 import { useScrapedNewsArticle, useScrapedNewsList } from '../hooks/useScrapedNews';
 import { postJson } from '../lib/auth';
 import { findDisplayNoBySourceIdxno, formatPressDate, sanitizePressBodyHtml } from '../lib/scraped-news';
+import { parsePressListPage, pressListSuffix } from '../lib/press-list-url';
 import { SCENES, SECTIONS } from '../data/scenes';
 import type { TweakConfig } from '../types/site';
 import { ImageSlot } from '../components/ImageSlot';
@@ -34,6 +38,7 @@ import { SubpageHero } from '../components/SubpageHero';
 import { AdministrationPagination } from '../components/AdministrationPagination';
 import { PressArticleAside } from '../components/PressArticleAside';
 import { PressArticleBody } from '../components/PressArticleBody';
+import { TrainingCourseInquiryModal } from '../components/TrainingCourseInquiryModal';
 
 interface ConceptPageProps {
   page: ConceptPageId;
@@ -334,18 +339,60 @@ function NewsPage({ meta }: { meta: ConceptPageContent }) {
 
 function PressPage({ meta }: { meta: ConceptPageContent }) {
   const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = parsePressListPage(searchParams.get('page'));
+  const query = searchParams.get('search') ?? searchParams.get('q') ?? '';
+  const [draftQuery, setDraftQuery] = useState(query);
   const { data, loading, error } = useScrapedNewsList(page, query);
 
   const totalPages = Math.max(1, Math.ceil(data.total / data.size));
 
   useEffect(() => {
-    setPage(1);
+    setDraftQuery(query);
   }, [query]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const trimmed = draftQuery.trim();
+      if (trimmed === query.trim()) return;
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (trimmed) next.set('search', trimmed);
+          else {
+            next.delete('search');
+            next.delete('q');
+          }
+          next.delete('page');
+          return next;
+        },
+        { replace: true },
+      );
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [draftQuery, query, setSearchParams]);
+
   const safePage = Math.min(Math.max(1, page), totalPages);
-  const goPage = (next: number) => setPage(Math.min(Math.max(1, next), totalPages));
+  const listSuffix = pressListSuffix(safePage, query);
+
+  const goPage = (next: number) => {
+    const target = Math.min(Math.max(1, next), totalPages);
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        if (target <= 1) params.delete('page');
+        else params.set('page', String(target));
+        return params;
+      },
+      { replace: true },
+    );
+  };
+
+  useEffect(() => {
+    if (!loading && page > totalPages && totalPages > 0) {
+      goPage(totalPages);
+    }
+  }, [loading, page, totalPages]);
 
   return (
     <main className="concept-subpage press-page">
@@ -368,8 +415,8 @@ function PressPage({ meta }: { meta: ConceptPageContent }) {
               id="press-search"
               type="search"
               placeholder="제목, 요약으로 검색"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={draftQuery}
+              onChange={(e) => setDraftQuery(e.target.value)}
               autoComplete="off"
             />
           </div>
@@ -411,7 +458,11 @@ function PressPage({ meta }: { meta: ConceptPageContent }) {
                       <button
                         type="button"
                         className="administration-title-btn"
-                        onClick={() => navigate(`/press/article/${row.displayNo}`)}
+                        onClick={() =>
+                          navigate(`/press/article/${row.displayNo}`, {
+                            state: { pressList: listSuffix },
+                          })
+                        }
                       >
                         {row.title}
                       </button>
@@ -441,12 +492,14 @@ function PressPage({ meta }: { meta: ConceptPageContent }) {
 function PressArticlePage({
   articleNo,
   meta,
-  onNavigate,
 }: {
   articleNo: number;
   meta: ConceptPageContent;
-  onNavigate: (page: ConceptNavId) => void;
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pressList = (location.state as { pressList?: string } | null)?.pressList ?? '';
+  const goList = () => navigate(pressList ? `/press${pressList}` : '/press');
   const { article, loading, missing } = useScrapedNewsArticle(articleNo);
   const bodyHtml = useMemo(
     () => (article?.bodyHtml ? sanitizePressBodyHtml(article.bodyHtml) : ''),
@@ -465,7 +518,7 @@ function PressArticlePage({
     return (
       <main className="concept-subpage administration-post-page">
         <p className="administration-post-missing">존재하지 않는 기사입니다.</p>
-        <button type="button" className="administration-back-btn" onClick={() => onNavigate('press')}>
+        <button type="button" className="administration-back-btn" onClick={goList}>
           목록으로
         </button>
       </main>
@@ -476,7 +529,7 @@ function PressArticlePage({
     <main className="concept-subpage administration-post-page press-article-page">
       <div className="press-article-shell">
         <nav className="administration-post-breadcrumb" aria-label="이동 경로">
-          <button type="button" className="administration-crumb-link" onClick={() => onNavigate('press')}>
+          <button type="button" className="administration-crumb-link" onClick={goList}>
             {meta.kicker}
           </button>
           <span className="administration-crumb-sep" aria-hidden="true">
@@ -505,13 +558,13 @@ function PressArticlePage({
           )}
 
           <footer className="administration-post-footer">
-            <button type="button" className="administration-back-btn" onClick={() => onNavigate('press')}>
+            <button type="button" className="administration-back-btn" onClick={goList}>
               목록으로
             </button>
           </footer>
         </article>
 
-        <PressArticleAside currentDisplayNo={articleNo} onListClick={() => onNavigate('press')} />
+        <PressArticleAside currentDisplayNo={articleNo} pressList={pressList} />
         </div>
       </div>
     </main>
@@ -705,7 +758,7 @@ function ConceptContentPage({
   if (page === 'members') return <MembersPage meta={meta} />;
   if (page === 'training') return <TrainingPage meta={meta} />;
   if (page === 'press' && pressArticleNo !== null) {
-    return <PressArticlePage articleNo={pressArticleNo} meta={meta} onNavigate={onNavigate} />;
+    return <PressArticlePage articleNo={pressArticleNo} meta={meta} />;
   }
   if (page === 'press') return <PressPage meta={meta} />;
   if (page === 'administration' && administrationPostNo !== null) {
@@ -818,72 +871,73 @@ function InstitutionsPage({ meta }: { meta: ConceptPageContent }) {
 
 const MEMBER_REGIONS = ['전체', '강원', '경기', '경남', '경북', '광주', '대구', '대전', '부산', '서울', '울산', '인천', '전남', '전북', '제주', '충남', '충북', '기타'] as const;
 
-type LeadershipTab = 'legal' | 'operations' | 'honorific' | 'affiliates';
+type LeadershipTab = string;
 
 function OrganizationLeadership() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<LeadershipTab>('legal');
+  const { data: leadership, loading } = useLeadership();
+  const [tab, setTab] = useState<LeadershipTab>('');
   const { data: pressList } = useScrapedNewsList(1, '');
-  const { legalBoard, operations, honorific, affiliates, disclaimer } = DBOA_LEADERSHIP;
+
+  const groups = leadership.groups;
+  const activeGroupId = tab && groups.some((g) => g.id === tab) ? tab : groups[0]?.id ?? '';
+  const activeGroup = groups.find((g) => g.id === activeGroupId) ?? null;
+
   const shareholdersMeetingNo = findDisplayNoBySourceIdxno(
     pressList.items,
     DBOA_PRESS_SOURCE_IDXNO.shareholdersMeeting,
   );
 
-  const rows: LeadershipMember[] =
-    tab === 'legal'
-      ? [...legalBoard.members]
-      : tab === 'operations'
-        ? [...operations.members]
-        : tab === 'honorific'
-          ? [...honorific.members]
-          : affiliates.orgs.map((org) => ({ role: org.name, name: org.leader }));
+  if (loading && groups.length === 0) {
+    return (
+      <section className="organization-leadership" aria-label="조직 및 임원">
+        <p className="organization-leadership-status">조직 정보를 불러오는 중…</p>
+      </section>
+    );
+  }
 
-  const title =
-    tab === 'legal'
-      ? legalBoard.title
-      : tab === 'operations'
-        ? operations.title
-        : tab === 'honorific'
-          ? honorific.title
-          : affiliates.title;
+  if (!activeGroup) return null;
+
+  const rows = activeGroup.members;
+  const showPressNote = activeGroup.groupKey === 'legal' && shareholdersMeetingNo;
 
   return (
     <section className="organization-leadership" aria-label="조직 및 임원">
       <div className="organization-leadership-head">
         <h2>조직 및 임원</h2>
-        <p>{disclaimer}</p>
+        <p>{leadership.disclaimer}</p>
       </div>
 
       <div className="institution-tabs organization-tabs" role="tablist" aria-label="조직 구분">
-        <button type="button" role="tab" aria-selected={tab === 'legal'} className={tab === 'legal' ? 'active' : ''} onClick={() => setTab('legal')}>
-          법인 이사회
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'operations'} className={tab === 'operations' ? 'active' : ''} onClick={() => setTab('operations')}>
-          사무국
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'honorific'} className={tab === 'honorific' ? 'active' : ''} onClick={() => setTab('honorific')}>
-          명예 직함
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'affiliates'} className={tab === 'affiliates' ? 'active' : ''} onClick={() => setTab('affiliates')}>
-          산하 단체
-        </button>
+        {groups.map((group) => (
+          <button
+            key={group.id}
+            type="button"
+            role="tab"
+            aria-selected={group.id === activeGroupId}
+            className={group.id === activeGroupId ? 'active' : ''}
+            onClick={() => setTab(group.id)}
+          >
+            {leadershipTabLabel(group)}
+          </button>
+        ))}
       </div>
 
       <div className="organization-panel">
         <div className="organization-panel-meta">
-          <h3>{title}</h3>
+          <h3>{activeGroup.title}</h3>
+          {activeGroup.source ? <p className="mono organization-panel-source">{activeGroup.source}</p> : null}
         </div>
         <div className="organization-grid">
           {rows.map((row) => (
-            <article key={`${tab}-${row.role}-${row.name}`} className="organization-card">
+            <article key={row.id} className="organization-card">
               <span className="mono">{row.role}</span>
               <strong>{row.name}</strong>
               {row.note ? <p>{row.note}</p> : null}
             </article>
           ))}
         </div>
-        {tab === 'legal' && shareholdersMeetingNo ? (
+        {showPressNote ? (
           <div className="organization-press-note">
             <p>임원 변경·퇴임 등 공식 공고는 뉴스에서 별도 안내합니다.</p>
             <button
@@ -1060,14 +1114,14 @@ function MemberDetailModal({ member, onClose }: { member: MemberGroup; onClose: 
   );
 }
 
-function trainingActivityImage(card: TrainingActivityCard): string {
-  if (card.imageUrl) return card.imageUrl;
+function trainingActivityImageId(card: TrainingActivityCard): SiteImageId {
   const key = card.imageKey ?? card.id;
-  return TRAINING_ACTIVITY_IMAGES[key as keyof typeof TRAINING_ACTIVITY_IMAGES] ?? '';
+  return trainingActivitySiteImageId(key) ?? 'training.act-1';
 }
 
 function TrainingPage({ meta }: { meta: ConceptPageContent }) {
   const training = useTraining();
+  const [inquiryOpen, setInquiryOpen] = useState(false);
   const {
     hero,
     intro,
@@ -1075,13 +1129,12 @@ function TrainingPage({ meta }: { meta: ConceptPageContent }) {
     valueStreams,
     courses,
     goals,
-    certificates,
     activityCards,
-    certificatesIntro,
     programs,
     affiliatedOrgs,
     cta,
   } = training;
+  const courseOptions = courses.map((course) => course.title);
 
   return (
     <main className="concept-subpage training-page">
@@ -1143,7 +1196,7 @@ function TrainingPage({ meta }: { meta: ConceptPageContent }) {
           {activityCards.map((card) => (
             <article key={card.id} className="training-activity-card">
               <div className="training-activity-media" tabIndex={0}>
-                <img src={trainingActivityImage(card)} alt={card.title} loading="lazy" decoding="async" />
+                <ImageSlot id={trainingActivityImageId(card)} />
                 <div className="training-activity-media__caption" aria-hidden="true">
                   <p>{card.excerpt}</p>
                 </div>
@@ -1185,6 +1238,7 @@ function TrainingPage({ meta }: { meta: ConceptPageContent }) {
         </ul>
       </section>
 
+      {/* 수료 및 법계 과정 — 임시 비표시
       <section className="training-certificates">
         <div className="training-section-head">
           <h2>수료 및 법계 과정</h2>
@@ -1201,19 +1255,29 @@ function TrainingPage({ meta }: { meta: ConceptPageContent }) {
           ))}
         </div>
       </section>
+      */}
 
       <section className="training-cta" aria-label="수강 문의">
-        <h2>{cta.title}</h2>
-        <p>{cta.body}</p>
-        <a className="training-cta-link" href={pathForNav('civil')}>
+        <div className="training-section-head">
+          <h2>{cta.title}</h2>
+          <p>{cta.body}</p>
+        </div>
+        <button type="button" className="training-cta-link" onClick={() => setInquiryOpen(true)}>
           문의 접수하기
-        </a>
+        </button>
       </section>
+
+      <TrainingCourseInquiryModal
+        open={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        courseOptions={courseOptions}
+      />
     </main>
   );
 }
 
 function CivilPage({ meta }: { meta: ConceptPageContent }) {
+  const userDefaults = useFormUserDefaults();
   const [type, setType] = useState('일반 문의');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -1221,6 +1285,15 @@ function CivilPage({ meta }: { meta: ConceptPageContent }) {
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
+  const [prefilled, setPrefilled] = useState(false);
+
+  useEffect(() => {
+    if (prefilled || (!userDefaults.name && !userDefaults.email && !userDefaults.phone)) return;
+    if (userDefaults.name) setName(userDefaults.name);
+    if (userDefaults.email) setEmail(userDefaults.email);
+    if (userDefaults.phone) setPhone(userDefaults.phone);
+    setPrefilled(true);
+  }, [userDefaults, prefilled]);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -1261,15 +1334,33 @@ function CivilPage({ meta }: { meta: ConceptPageContent }) {
         </label>
         <label>
           성명
-          <input type="text" placeholder="홍길동" value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            type="text"
+            placeholder="홍길동"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+          />
         </label>
         <label>
           연락처
-          <input type="tel" placeholder="010-0000-0000" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input
+            type="tel"
+            placeholder="010-0000-0000"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            autoComplete="tel"
+          />
         </label>
         <label>
           이메일
-          <input type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            type="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
         </label>
         <label className="wide">
           민원 내용

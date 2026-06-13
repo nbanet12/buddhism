@@ -21,6 +21,7 @@ import fallbackCulture from '../assets/image/placeholders/culture.svg';
 import fallbackHero from '../assets/image/placeholders/hero.svg';
 import fallbackTemple from '../assets/image/placeholders/temple.svg';
 import fallbackWelfare from '../assets/image/placeholders/welfare.svg';
+import type { SiteImageOverride } from '../cms/types';
 
 export type SiteImageId =
   | 'hero.cover'
@@ -55,7 +56,11 @@ export type SiteImageId =
   | 'page.support'
   | 'page.join'
   | 'page.news'
-  | 'page.administration';
+  | 'page.administration'
+  | 'training.act-1'
+  | 'training.act-2'
+  | 'training.act-3'
+  | 'training.act-4';
 
 export interface SiteImageEntry {
   alt: string;
@@ -97,21 +102,46 @@ export const SITE_IMAGES: Record<SiteImageId, SiteImageEntry> = {
   'page.join': { alt: '회원 종단 가입 안내', src: imgB7, fallback: fallbackCommunity },
   'page.news': { alt: '공지사항', src: imgB8, fallback: fallbackCulture },
   'page.administration': { alt: '종무 행정', src: imgB13, fallback: fallbackTemple },
+  'training.act-1': { alt: '국제문화교류 행사', src: imgB12, fallback: fallbackCulture },
+  'training.act-2': { alt: '전통문화 체험 실습 교육', src: imgB9, fallback: fallbackCulture },
+  'training.act-3': { alt: '불교교육 강좌 운영', src: imgB11, fallback: fallbackCulture },
+  'training.act-4': { alt: '법사 전법·찬불가 행사', src: imgB6, fallback: fallbackCulture },
 };
 
-export function resolveSiteImage(id: SiteImageId): { src: string; alt: string } {
+export function resolveSiteImageEntry(
+  id: SiteImageId,
+  overrides?: Partial<Record<SiteImageId, SiteImageOverride>>,
+): { src: string; alt: string } {
   const entry = SITE_IMAGES[id];
+  const override = overrides?.[id];
+  if (override) {
+    return { src: override.src ?? entry.src ?? entry.fallback, alt: override.alt || entry.alt };
+  }
+  return { src: entry.src ?? entry.fallback, alt: entry.alt };
+}
+
+/** @deprecated store 경유는 ImageSlot·resolveSiteImageFromStore 사용 */
+export function resolveSiteImage(id: SiteImageId): { src: string; alt: string } {
   try {
     const raw = localStorage.getItem('interactive.cms.v1');
     if (raw) {
-      const snap = JSON.parse(raw) as { siteImages?: Partial<Record<SiteImageId, { alt: string; src?: string }>> };
-      const override = snap.siteImages?.[id];
-      if (override) {
-        return { src: override.src ?? entry.src ?? entry.fallback, alt: override.alt || entry.alt };
+      const snap = JSON.parse(raw) as { siteImages?: Partial<Record<SiteImageId, SiteImageOverride>> };
+      if (snap.siteImages) {
+        return resolveSiteImageEntry(id, snap.siteImages);
       }
     }
   } catch {
     /* ignore */
   }
-  return { src: entry.src ?? entry.fallback, alt: entry.alt };
+  return resolveSiteImageEntry(id);
+}
+
+export function trainingActivitySiteImageId(key: string): SiteImageId | null {
+  const map: Record<string, SiteImageId> = {
+    'act-1': 'training.act-1',
+    'act-2': 'training.act-2',
+    'act-3': 'training.act-3',
+    'act-4': 'training.act-4',
+  };
+  return map[key] ?? null;
 }

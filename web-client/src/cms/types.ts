@@ -78,6 +78,25 @@ export type SiteImageOverride = {
   src?: string;
 };
 
+export type FooterLink = {
+  label: string;
+  path: string | null;
+};
+
+export type FooterContent = {
+  nameEn: string;
+  nameLine1: string;
+  nameLine2: string;
+  address: string;
+  phone: string;
+  email: string;
+  registration: string;
+  foundedYear: string;
+  legalStatus: string;
+  abbr: string;
+  links: FooterLink[];
+};
+
 export type CmsSnapshot = {
   version: 1;
   newsPosts: BoardPost[];

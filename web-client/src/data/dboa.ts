@@ -257,14 +257,14 @@ export const DBOA_MEMBERSHIP_JOIN = {
   ],
 } as const;
 
-export const DBOA_JOIN_ROWS: Array<{ n: string; title: string; meta: string; label: string; href?: string }> = [
-  { n: '01', title: '연합회 소개 문의', meta: '설립 취지 · 비전 · 조직', label: '문의' },
-  { n: '02', title: '회원 종단 협력', meta: '교류 · 공동 의제 · 대법회', label: '안내' },
-  { n: '03', title: '문화·포교 사업', meta: '문화주간 · 예술상 · 명상대회', label: '제안' },
+export const DBOA_JOIN_ROWS: Array<{ n: string; title: string; meta: string; label: string; href: string }> = [
+  { n: '01', title: '연합회 소개 문의', meta: '설립 취지 · 비전 · 조직', label: '문의', href: '/institutions' },
+  { n: '02', title: '회원 종단 협력', meta: '교류 · 공동 의제 · 대법회', label: '안내', href: '/join' },
+  { n: '03', title: '문화·포교 사업', meta: '문화주간 · 예술상 · 명상대회', label: '제안', href: '/training' },
   { n: '04', title: '후원과 협찬', meta: '후원회 · 공모사업 · 문화상품', label: '보기', href: '/support' },
-  { n: '05', title: '국제교류 문의', meta: 'Global Dharma Forum · MOU', label: '문의' },
-  { n: '06', title: '언론·홍보', meta: 'SBC · 불교일보 · 보도자료', label: '연락' },
-  { n: '07', title: '중부본회 사무국', meta: DBOA_ORG.hq, label: '연락' },
+  { n: '05', title: '국제교류 문의', meta: 'Global Dharma Forum · MOU', label: '문의', href: '/institutions' },
+  { n: '06', title: '언론·홍보', meta: 'SBC · 불교일보 · 보도자료', label: '연락', href: '/press' },
+  { n: '07', title: '중부본회 사무국', meta: DBOA_ORG.hq, label: '연락', href: '/civil' },
 ];
 
 export const DBOA_FOOTER = {

@@ -457,7 +457,7 @@ function LayoutBentoScene() {
         <span className="mono">number block</span>
         <div>
           <div className="n">04</div>
-          <p className="sans" style={{ fontSize: 13, color: 'var(--ink-2)', marginTop: 8, lineHeight: 1.5 }}>
+          <p className="sans type-body-sm" style={{ marginTop: 8 }}>
             Uneven tiles share one viewport so you can stress-test alignment and contrast.
           </p>
         </div>
@@ -465,7 +465,7 @@ function LayoutBentoScene() {
       <div className="b-mini">
         <div className="b-mini-content" style={{ position: 'relative', zIndex: 1 }}>
           <span className="mono">mini</span>
-          <p style={{ fontFamily: 'Fraunces, serif', fontSize: 22, lineHeight: 1.3, marginTop: 12, fontWeight: 300 }}>
+          <p className="b-mini-quote">
             “Small emphasis slot”
           </p>
         </div>

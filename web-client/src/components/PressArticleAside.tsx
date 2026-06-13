@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useScrapedNewsList } from '../hooks/useScrapedNews';
 import { formatPressDate } from '../lib/scraped-news';
 
@@ -7,14 +7,22 @@ const LOGO_THUMB_RE = /snslogo|\/image\/logo\//i;
 
 interface PressArticleAsideProps {
   currentDisplayNo: number;
-  onListClick: () => void;
+  pressList?: string;
 }
 
-export function PressArticleAside({ currentDisplayNo, onListClick }: PressArticleAsideProps) {
+export function PressArticleAside({ currentDisplayNo, pressList = '' }: PressArticleAsideProps) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const listState = pressList || (location.state as { pressList?: string } | null)?.pressList || '';
   const { data, loading, error } = useScrapedNewsList(1, '');
 
   const items = data.items.filter((row) => row.displayNo !== currentDisplayNo).slice(0, SIDEBAR_LIMIT);
+
+  const openArticle = (displayNo: number) => {
+    navigate(`/press/article/${displayNo}`, { state: { pressList: listState } });
+  };
+
+  const goList = () => navigate(listState ? `/press${listState}` : '/press');
 
   return (
     <aside className="press-article-aside" aria-label="다른 보도">
@@ -37,7 +45,7 @@ export function PressArticleAside({ currentDisplayNo, onListClick }: PressArticl
                 <button
                   type="button"
                   className="press-article-aside-item"
-                  onClick={() => navigate(`/press/article/${row.displayNo}`)}
+                  onClick={() => openArticle(row.displayNo)}
                 >
                   {thumb ? (
                     <span className="press-article-aside-thumb">
@@ -55,7 +63,7 @@ export function PressArticleAside({ currentDisplayNo, onListClick }: PressArticl
         </ul>
       )}
 
-      <button type="button" className="press-article-aside-all" onClick={onListClick}>
+      <button type="button" className="press-article-aside-all" onClick={goList}>
         전체 보도 목록
       </button>
     </aside>

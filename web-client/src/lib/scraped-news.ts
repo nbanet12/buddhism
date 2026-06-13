@@ -1,4 +1,4 @@
-import { getJson } from './auth';
+import { publicGetJson } from './apiBase';
 
 export type ScrapedNewsSummary = {
   id: string;
@@ -146,12 +146,12 @@ export async function fetchScrapedNewsList(page: number, size = PRESS_PAGE_SIZE,
     size: String(size),
   });
   const query = q?.trim();
-  if (query) params.set('q', query);
-  return getJson<ScrapedNewsListResult>(`/api/public/scraped-news?${params}`);
+  if (query) params.set('search', query);
+  return publicGetJson<ScrapedNewsListResult>(`/api/public/scraped-news?${params}`);
 }
 
 export async function fetchScrapedNewsArticle(displayNo: number): Promise<ScrapedNewsDetail> {
-  return getJson<ScrapedNewsDetail>(`/api/public/scraped-news/${displayNo}`);
+  return publicGetJson<ScrapedNewsDetail>(`/api/public/scraped-news/${displayNo}`);
 }
 
 export function findDisplayNoBySourceIdxno(

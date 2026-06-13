@@ -169,8 +169,16 @@ export async function loginAdmin(email: string, password: string): Promise<Login
   return postJson<LoginResponse>('/api/auth/admin/login', { email, password });
 }
 
-export async function signUp(email: string, password: string): Promise<Record<string, unknown>> {
-  return postJson<Record<string, unknown>>('/api/auth/signup', { email, password });
+export async function signUp(
+  email: string,
+  password: string,
+  name?: string,
+  marketingConsent?: boolean,
+): Promise<Record<string, unknown>> {
+  const body: Record<string, unknown> = { email, password };
+  if (name) body.name = name;
+  if (marketingConsent != null) body.marketingConsent = marketingConsent;
+  return postJson<Record<string, unknown>>('/api/auth/signup', body);
 }
 
 export function readAccessToken(): string | null {

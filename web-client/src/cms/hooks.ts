@@ -4,7 +4,9 @@ import { fetchMemberOrganizations } from '../lib/members';
 import * as cmsApi from './api';
 import { calendarEventsToMap } from './seed';
 import * as store from './store';
+import { DEFAULT_FOOTER } from '../data/footer';
 import { TRAINING_CONTENT } from '../data/training';
+import { resolveSiteImageEntry } from '../data/site-images';
 import { CMS_CHANGE_EVENT, type BoardPost, type CalendarEvent, type FoundationContent, type MemberGroup, type TrainingContent } from './types';
 
 export function normalizeTraining(data: TrainingContent | null | undefined): TrainingContent {
@@ -27,7 +29,12 @@ function subscribeCms(onChange: () => void) {
 function useCmsVersion(): number {
   return useSyncExternalStore(subscribeCms, () => {
     const snap = store.getSnapshot();
-    return snap.newsPosts.length + snap.calendarEvents.length + snap.memberGroups.length;
+    return (
+      snap.newsPosts.length +
+      snap.calendarEvents.length +
+      snap.memberGroups.length +
+      Object.keys(snap.siteImages).length
+    );
   });
 }
 
@@ -184,9 +191,35 @@ export function useTraining(): TrainingContent {
   return normalizeTraining(raw);
 }
 
+export function useFooter() {
+  return useServerJson(cmsApi.fetchPublicFooter, () => DEFAULT_FOOTER);
+}
+
 export function useSiteImageOverride(id: import('../data/site-images').SiteImageId) {
   useCmsVersion();
   return store.getSiteImageOverride(id);
+}
+
+export function useSiteImageResolved(id: import('../data/site-images').SiteImageId) {
+  useCmsVersion();
+  const overrides = store.listSiteImageOverrides();
+  return resolveSiteImageEntry(id, overrides);
+}
+
+export function useSiteImagesHydration() {
+  useEffect(() => {
+    let cancelled = false;
+    cmsApi.fetchPublicSiteImages()
+      .then((remote) => {
+        if (!cancelled) store.mergeSiteImagesFromServer(remote);
+      })
+      .catch(() => {
+        /* 로컬 CMS·기본값 사용 */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 }
 
 export { store as cmsStore };

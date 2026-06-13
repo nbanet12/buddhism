@@ -19,3 +19,31 @@ export function apiUrl(path: string): string {
   const p = path.startsWith('/') ? path : `/${path}`;
   return `${base}${p}`;
 }
+
+/** 로그인 토큰 없이 공개 API 호출 (만료된 Bearer로 401 나는 것 방지) */
+export async function publicGetJson<T>(path: string): Promise<T> {
+  const res = await fetch(apiUrl(path), {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
+    if (text.trim().startsWith('{')) {
+      try {
+        const j = JSON.parse(text) as { message?: string };
+        if (j.message) msg = j.message;
+      } catch {
+        /* ignore */
+      }
+    } else if (text.trim()) {
+      msg = text.trim();
+    }
+    throw new Error(msg);
+  }
+  const trimmed = text.trim();
+  if (!trimmed) {
+    throw new Error('서버가 빈 본문으로 응답했습니다.');
+  }
+  return JSON.parse(trimmed) as T;
+}

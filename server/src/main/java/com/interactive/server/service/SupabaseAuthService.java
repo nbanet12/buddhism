@@ -16,6 +16,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,15 +37,26 @@ public class SupabaseAuthService {
         String base = requireSupabaseUrl();
         String key = requireServiceRoleKeyOrAnon();
 
+        Map<String, Object> body = new HashMap<>();
+        body.put("email", req.email());
+        body.put("password", req.password());
+        Map<String, Object> metadata = new HashMap<>();
+        if (req.name() != null && !req.name().isBlank()) {
+            metadata.put("display_name", req.name().trim());
+        }
+        if (req.marketingConsent() != null) {
+            metadata.put("marketing_consent", req.marketingConsent());
+        }
+        if (!metadata.isEmpty()) {
+            body.put("data", metadata);
+        }
+
         return web.post()
                 .uri(base + "/auth/v1/signup")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + key)
                 .header("apikey", key)
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Map.of(
-                        "email", req.email(),
-                        "password", req.password()
-                ))
+                .bodyValue(body)
                 .retrieve()
                 .bodyToMono(Map.class)
                 .block();
@@ -186,7 +198,9 @@ public class SupabaseAuthService {
 
     public record SignUpRequest(
             @Email @NotBlank String email,
-            @NotBlank String password
+            @NotBlank String password,
+            String name,
+            Boolean marketingConsent
     ) {}
 
     public record LoginRequest(

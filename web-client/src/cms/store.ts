@@ -240,6 +240,24 @@ export function updateSiteImage(id: SiteImageId, override: SiteImageOverride): v
   persist({ ...snap, siteImages: { ...snap.siteImages, [id]: override } });
 }
 
+export function clearSiteImage(id: SiteImageId): void {
+  const snap = getSnapshot();
+  const next = { ...snap.siteImages };
+  delete next[id];
+  persist({ ...snap, siteImages: next });
+}
+
+export function setSiteImages(overrides: Partial<Record<SiteImageId, SiteImageOverride>>): void {
+  const snap = getSnapshot();
+  persist({ ...snap, siteImages: { ...overrides } });
+}
+
+export function mergeSiteImagesFromServer(remote: Partial<Record<SiteImageId, SiteImageOverride>>): void {
+  if (!remote || Object.keys(remote).length === 0) return;
+  const snap = getSnapshot();
+  persist({ ...snap, siteImages: { ...snap.siteImages, ...remote } });
+}
+
 export function listSiteImageOverrides(): Partial<Record<SiteImageId, SiteImageOverride>> {
   return { ...getSnapshot().siteImages };
 }

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MembershipJoinInquiryModal } from '../components/MembershipJoinInquiryModal';
 import {
   MEMBERSHIP_ACTIVITIES,
   MEMBERSHIP_CONTACT,
@@ -10,6 +12,8 @@ import {
 } from '../data/membership';
 
 export function MembershipJoinPage() {
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+
   return (
     <main className="join-page">
       <section className="join-hero">
@@ -97,14 +101,16 @@ export function MembershipJoinPage() {
           </p>
         </div>
         <div className="join-contact-actions">
-          <Link className="join-cta" to="/civil">
-            민원으로 문의하기
-          </Link>
+          <button type="button" className="join-cta" onClick={() => setInquiryOpen(true)}>
+            가입 문의하기
+          </button>
           <Link className="join-cta join-cta--ghost" to="/support">
             후원·협찬 안내
           </Link>
         </div>
       </section>
+
+      <MembershipJoinInquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
     </main>
   );
 }

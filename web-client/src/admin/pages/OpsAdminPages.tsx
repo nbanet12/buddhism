@@ -63,7 +63,7 @@ export function DashboardPage({ data }: { data: AdminOverviewPayload }) {
         <ul className="ad-hint-list">
           <li>보도자료 — Supabase 기사 저장소 (등록·수정·삭제, /press 노출)</li>
           <li>공지·종무·회원단체·교육 — 서버 CMS API 저장</li>
-          <li>사용자·민원·후원 — 앱 DB (민원은 사이트 폼에서만 접수)</li>
+          <li>사용자·민원·가입 문의·후원 — 앱 DB (민원·가입 문의는 사이트 폼에서 접수)</li>
         </ul>
       </AdminPanel>
     </>
@@ -169,7 +169,7 @@ export function DonationsPage({ data }: { data: AdminOverviewPayload }) {
                 data.donations.map((d) => (
                   <tr key={d.id}>
                     <td>{formatWhen(d.createdAt)}</td>
-                    <td>{d.amount.toLocaleString('ko-KR')}</td>
+                    <td>{d.amount > 0 ? d.amount.toLocaleString('ko-KR') : '협의'}</td>
                     <td>{d.currency}</td>
                     <td>{d.method ?? '—'}</td>
                     <td className="ad-clip" title={d.note ?? ''}>

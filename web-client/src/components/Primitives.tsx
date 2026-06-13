@@ -159,12 +159,12 @@ export function TiltCard({ children, className = '', max, scale = 1.01 }: TiltCa
       const x = (event.clientX - rect.left) / rect.width - 0.5;
       const y = (event.clientY - rect.top) / rect.height - 0.5;
 
-      el.style.transform = `perspective(1200px) rotateY(${x * tiltMax}deg) rotateX(${-y * tiltMax}deg) scale(${scale})`;
+      el.style.transform = `perspective(1200px) rotateY(${x * tiltMax}deg) rotateX(${-y * tiltMax}deg)`;
       if (innerRef.current) {
         innerRef.current.style.transform = `translate3d(${x * 8}px, ${y * 8}px, 30px)`;
       }
     },
-    [scale, tiltMax],
+    [tiltMax],
   );
 
   const onLeave = useCallback(() => {
@@ -173,9 +173,16 @@ export function TiltCard({ children, className = '', max, scale = 1.01 }: TiltCa
   }, []);
 
   return (
-    <div ref={ref} className={`tilt ${className}`} onMouseMove={onMove} onMouseLeave={onLeave}>
-      <div ref={innerRef} className="tilt-inner" style={{ height: '100%' }}>
-        {children}
+    <div
+      className={`tilt-wrap ${className}`.trim()}
+      style={{ '--tilt-hover-scale': String(scale) } as CSSProperties}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+    >
+      <div ref={ref} className="tilt">
+        <div ref={innerRef} className="tilt-inner" style={{ height: '100%' }}>
+          {children}
+        </div>
       </div>
     </div>
   );

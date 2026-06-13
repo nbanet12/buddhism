@@ -111,5 +111,23 @@
       "title": "강좌·수강 문의",
       "body": "개강 일정·수강 신청·법계 과정은 사무국으로 문의해 주세요."
     }
+  },
+  "site_images": {},
+  "footer": {
+    "nameEn": "Daehan Buddhist Orders Association",
+    "nameLine1": "대한불교",
+    "nameLine2": "종단총연합회",
+    "address": "경기도 안성시 일죽면 주래본죽로 315-17 (중부본회)",
+    "phone": "010-9015-9954 (기관지·문의) · 010-2365-9955 (사무총장)",
+    "email": "info@dboa.or.kr",
+    "registration": "비영리 사단법인 (문화체육관광부 소관)",
+    "foundedYear": "1984",
+    "legalStatus": "비영리 사단법인 (문화체육관광부 소관 종교법인)",
+    "abbr": "DBOA",
+    "links": [
+      { "label": "개인정보처리방침", "path": "/privacy" },
+      { "label": "이용약관", "path": "/terms" },
+      { "label": "오시는 길", "path": null }
+    ]
   }
 }
