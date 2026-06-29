@@ -118,8 +118,6 @@ export function ScrollSection({
         style={{
           position: 'sticky',
           top: 0,
-          // 모바일 Safari 주소창/툴바 변화로 100vh가 잘리는 문제를 줄이기 위해 dvh 사용
-          height: '100dvh',
           width: '100vw',
           maxWidth: 'none',
           overflow: 'hidden',

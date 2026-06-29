@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/prerender-html.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:browsers": "playwright test",
+    "test:browsers:ui": "playwright test --ui"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -17,6 +19,7 @@
     "vite": "latest"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "@types/react": "latest",
     "@types/react-dom": "latest"
   }

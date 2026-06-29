@@ -60,6 +60,7 @@ html,
 body {
   width: 100%;
   max-width: 100%;
+  overflow-x: hidden;
   overflow-x: clip;
   overflow-y: visible;
   background: var(--bg);
@@ -305,6 +306,19 @@ body {
   opacity: 0;
   pointer-events: none;
 }
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    transition: none;
+  }
+  .page-transition.entering {
+    animation: none;
+    opacity: 1;
+  }
+  .page-transition.leaving {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
 .page-transition--admin {
   transition: none;
   animation: none;
@@ -318,53 +332,6 @@ body {
   }
 }
 
-/* 첫 진입 스플래시 (gong) */
-.splash-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
-  pointer-events: auto;
-  animation: splashOverlayOut 3.4s ease forwards;
-}
-.splash-screen__img {
-  width: min(72vw, 360px);
-  height: auto;
-  object-fit: contain;
-  animation: splashGongInOut 3.4s ease-in-out forwards;
-}
-@keyframes splashGongInOut {
-  0% {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  28% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  58% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.01);
-  }
-}
-@keyframes splashOverlayOut {
-  0%,
-  82% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
 /* Stage — each scroll section is sticky + pushes back */
 .stage {
   position: relative;
@@ -373,6 +340,7 @@ body {
 .scene {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100dvh;
   width: 100vw;
   max-width: none;

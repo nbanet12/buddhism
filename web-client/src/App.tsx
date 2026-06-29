@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isScrollDebugEnabled } from './lib/scrollDebug';
 import { ConceptHeader } from './components/ConceptHeader';
-import { hasSeenSplash, SplashScreen } from './components/SplashScreen';
 import { SiteFooter } from './components/SiteFooter';
 import {
   TweakColor,
@@ -231,8 +230,6 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const pathname = location.pathname;
-  const [showSplash, setShowSplash] = useState(() => !hasSeenSplash());
-  const handleSplashDone = useCallback(() => setShowSplash(false), []);
   const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const [hintVisible, setHintVisible] = useState(true);
   const [visiblePathname, setVisiblePathname] = useState(pathname);
@@ -273,7 +270,10 @@ export default function App() {
   }, [visiblePathname]);
 
   useEffect(() => {
-    if (pathname === visiblePathname) return;
+    if (pathname === visiblePathname) {
+      setIsLeaving(false);
+      return;
+    }
 
     const goingAdmin = pathname.startsWith('/admin');
     const leavingAdmin = visiblePathname.startsWith('/admin');
@@ -356,7 +356,6 @@ export default function App() {
 
   return (
     <TiltSettingsProvider intensity={tweaks.tiltIntensity}>
-      {showSplash ? <SplashScreen onDone={handleSplashDone} /> : null}
       {showSiteHeader ? <ConceptHeader currentPage={headerPage} onNavigate={navigateConcept} /> : null}
       <div
         className={
